@@ -1,0 +1,82 @@
+import type { Language } from "../core/models";
+
+export interface VoicePlayer {
+  play(key: string, language: Language, volume: number): Promise<boolean>;
+  stop(): void;
+  unlock(): void;
+}
+class LocalVoicePlayer implements VoicePlayer {
+  private audio: HTMLAudioElement | null = null;
+  private settle: ((ok: boolean) => void) | null = null;
+  unlock() {
+    this.audio ??= new Audio();
+    if (!this.audio.paused) return;
+    this.audio.src = `${import.meta.env.BASE_URL}audio/silence.wav`;
+    this.audio.volume = 0;
+    void this.audio.play().catch(() => {});
+  }
+  stop() {
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.onended = null;
+      this.audio.onerror = null;
+    }
+    this.settle?.(false);
+    this.settle = null;
+  }
+  play(key: string, language: Language, volume: number): Promise<boolean> {
+    this.stop();
+    const audio = this.audio ?? new Audio();
+    audio.src = `${import.meta.env.BASE_URL}audio/${language}/${key}.wav`;
+    audio.volume = volume;
+    this.audio = audio;
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ok: boolean) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timeout);
+        audio.onended = null;
+        audio.onerror = null;
+        this.settle = null;
+        resolve(ok);
+      };
+      const timeout = window.setTimeout(() => {
+        audio.pause();
+        finish(false);
+      }, 60000);
+      this.settle = finish;
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+      void audio.play().catch(() => finish(false));
+    });
+  }
+}
+export const voicePlayer: VoicePlayer = new LocalVoicePlayer();
+let context: AudioContext | null = null;
+export function unlockAudio() {
+  voicePlayer.unlock();
+  try {
+    context ??= new AudioContext();
+    void context.resume().catch(() => {});
+  } catch {
+    /* Silent mode or unsupported audio. */
+  }
+}
+export function chime(volume: number) {
+  if (!context || context.state !== "running") return;
+  const oscillator = context.createOscillator(),
+    gain = context.createGain();
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.frequency.setValueAtTime(660, context.currentTime);
+  oscillator.frequency.setValueAtTime(880, context.currentTime + 0.15);
+  gain.gain.setValueAtTime(volume * 0.15, context.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.5);
+  oscillator.start();
+  oscillator.stop(context.currentTime + 0.5);
+  oscillator.onended = () => {
+    oscillator.disconnect();
+    gain.disconnect();
+  };
+}
