@@ -1,6 +1,6 @@
 # EyeGym
 
-A mobile-first, free eye-break PWA for gentle movement, relaxation and time away from the screen. English and Russian, offline spoken guidance, eleven configurable exercises, four presets, custom programs and local activity history. No accounts, ads, analytics, backend or external runtime services.
+A mobile-first, free eye-break PWA for gentle movement, relaxation and time away from the screen. English and Russian, offline spoken guidance, twelve configurable exercises, four presets, custom programs and local activity history. No accounts, ads, analytics, backend or external runtime services.
 
 EyeGym is a wellness tool, not medical treatment. It does not improve refractive error or treat eye disease. Stop with pain, dizziness, double vision or discomfort and seek professional advice. Massage prompts cover external temples, forehead and jaw only; no eye or eyelid pressure.
 
@@ -32,8 +32,8 @@ The subpath check builds into the ignored `dist-subpath` directory, serves port 
 
 ## Application
 
-- Home: quick start, four editable presets, custom program builder and daily status.
-- Exercises: all eleven exercises, individual starts, global inclusion and durations.
+- Home: starts your selected custom program (or first custom program), falling back to Quick Break only when no custom programs exist. Program creation, editing and home shortcut preferences live in Settings.
+- Exercises: all twelve exercises, individual starts, global inclusion and durations.
 - Training: localized instructions, optional narration/countdown, bounded animated SVG guides and targets, pause/resume, previous/next, restart, direction reversal and best-effort fullscreen.
 - Activity: local completion dates, weekly minutes, monthly calendar, history and streaks.
 - Settings: language, system/light/dark theme, target preferences, sound/voice, reminders, exercise defaults, validated backup import/export and reset.
@@ -90,7 +90,7 @@ npm run build
 Remove-Item Env:BASE_PATH
 ```
 
-In a POSIX shell use `BASE_PATH=/EyeGym/ npm run build`. Hash routing avoids server-side rewrite requirements. Manifest scope/start URL, service worker and all local assets honor the configured base. For a custom domain, add the appropriate `public/CNAME` and configure DNS in GitHub Pages. No deployment has been performed automatically from this local checkout.
+In a POSIX shell use `BASE_PATH=/EyeGym/ npm run build`. Hash routing avoids server-side rewrite requirements. Manifest scope/start URL, service worker and all local assets honor the configured base. For a custom domain, add the appropriate `public/CNAME` and configure DNS in GitHub Pages. The deployed app is available at https://frolovmo.github.io/EyeGym/.
 
 ## Assets and future native support
 
@@ -108,3 +108,17 @@ Capacitor can package the Vite `dist` directory. Keep the domain engine and repl
 ## Release verification limits
 
 Before public release, verify on a physical iPhone: Add to Home Screen, offline cold launch, silent-mode/audio interruptions, locking/unlocking, safe areas and VoiceOver. Check Russian narration quality with a fluent reviewer. Have massage and wellness copy reviewed by an appropriate professional; the app does not present these exercises as clinically validated therapy. Screen-break and symptom language follows general [NHS eye-care guidance](https://www.nhs.uk/symptoms/dry-eyes/).
+
+## Daily use improvements (1.1)
+
+Palming is an optional individual/program exercise with closed-eye artwork and bundled English/Russian narration. It instructs users to cup clean hands without touching or pressing the eyes or eyelids. Original preset durations stay unchanged.
+
+By default, every spoken introduction and phase cue plays once per session. Repeated phases and exercise entries use soft metronome ticks. Settings can restore repeated narration or disable ticks independently. Guidance memory survives interrupted-session recovery; the app preserves the selected exercise order. Replaying instructions remains available manually.
+
+Keep screen awake is enabled by default during preparation and running. Locks are released on pause, exit and completion; unsupported APIs, permission denial and power-saving restrictions fall back to the phone's normal behavior. Apple documents Home Screen wake-lock support from iOS/iPadOS 18.4: https://webkit.org/blog/16574/webkit-features-in-safari-18-4/.
+
+Calendar badges now show sessions per day. Tap a date for completed exercises, active time and individual sessions.
+
+Settings supports up to 12 daily reminder times for each custom program. In-app reminders fire at matching local times while visible and idle, are deduplicated across reloads, and do not catch up missed times. To get alerts while EyeGym is closed, export the recurring .ics events and import them into a calendar synced to the iPhone. Calendar controls alert delivery. Import on a computer if iPhone does not offer an import action. Editing or deleting the schedule in EyeGym does not modify events already imported into a separate calendar; remove those events before re-importing. No background web notification service or backend was added.
+
+The v1 storage key remains valid. New preferences, schedules, Palming and guidance memory are added without clearing existing settings, programs or history. Backups from the original version are still accepted.

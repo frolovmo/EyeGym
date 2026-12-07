@@ -44,7 +44,7 @@ function fixture(count = 2, autoNext = true) {
 }
 describe("exercise configuration", () => {
   it("defines unique exercises and exact default program totals", () => {
-    expect(new Set(exercises.map((e) => e.id)).size).toBe(11);
+    expect(new Set(exercises.map((e) => e.id)).size).toBe(12);
     expect(presets.map((p) => seconds(resolveProgram(p, defaults())))).toEqual([
       120, 300, 300, 600,
     ]);

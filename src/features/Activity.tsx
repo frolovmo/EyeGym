@@ -9,6 +9,7 @@ import {
   Leaf,
 } from "lucide-react";
 import { useStore } from "../app/store";
+import { dailyActivity } from "../core/reminders";
 import { localDay, statistics } from "../core/statistics";
 import { Clock, Empty, PageTitle } from "../components/ui";
 
@@ -19,6 +20,8 @@ export function Activity() {
   const [month, setMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
+  const [selectedDay, setSelectedDay] = useState(localDay());
+  const selected = dailyActivity(data.history, selectedDay);
   const locale = data.settings.language === "ru" ? "ru-RU" : "en-GB";
   const offset = (month.getDay() + 6) % 7;
   const count = new Date(
@@ -120,6 +123,7 @@ export function Activity() {
               </button>
             </div>
           </div>
+          <p className="field-hint">{t("calendarHint")}</p>
           <div className="calendar-grid">
             {(t("weekDays", { returnObjects: true }) as string[]).map(
               (d, i) => (
@@ -138,19 +142,58 @@ export function Activity() {
                 i + 1,
               );
               const key = localDay(date);
-              const active = stats.days.has(key);
+              const activity = dailyActivity(data.history, key);
+              const active = activity.sessions > 0;
               return (
-                <span
+                <button
+                  type="button"
+                  aria-pressed={selectedDay === key}
+                  onClick={() => setSelectedDay(key)}
                   key={key}
                   className={`calendar-day ${active ? "active-day" : ""} ${key === localDay() ? "calendar-today" : ""}`}
-                  aria-label={`${new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(date)}: ${t(active ? "completedDay" : "noActivity")}`}
+                  aria-label={`${new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(date)}: ${t("dailySessions", { count: activity.sessions })}, ${t("dailyExercises", { count: activity.exercises })}`}
                 >
                   {i + 1}
-                  {active && <span />}
-                </span>
+                  {active && (
+                    <small className="day-count">{activity.sessions}×</small>
+                  )}
+                </button>
               );
             })}
           </div>
+          <section
+            className="day-details"
+            aria-label={t("dayDetails")}
+            aria-live="polite"
+          >
+            <h3>
+              {new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(
+                new Date(selectedDay + "T12:00:00"),
+              )}
+            </h3>
+            <div className="day-metrics">
+              <strong>
+                {t("dailySessions", { count: selected.sessions })}
+              </strong>
+              <span>{t("dailyExercises", { count: selected.exercises })}</span>
+              <span>
+                <Clock seconds={Math.floor(selected.seconds)} /> ·{" "}
+                {t("actualTime")}
+              </span>
+            </div>
+            {selected.records.map((r) => (
+              <p key={r.id}>
+                {r.programName ??
+                  t(`program.${r.programId}`, {
+                    defaultValue: t("custom"),
+                  })}{" "}
+                ·{" "}
+                {new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(
+                  new Date(r.completedAt),
+                )}
+              </p>
+            ))}
+          </section>
         </section>
       </div>
       <div className="section-heading">

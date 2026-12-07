@@ -230,6 +230,16 @@ export function ProgramEditor({
                 update((d) => ({
                   ...d,
                   programs: d.programs.filter((p) => p.id !== draft.id),
+                  reminders: d.reminders.filter(
+                    (r) => r.programId !== draft.id,
+                  ),
+                  settings: {
+                    ...d.settings,
+                    homeProgramId:
+                      d.settings.homeProgramId === draft.id
+                        ? null
+                        : d.settings.homeProgramId,
+                  },
                 }));
                 onClose();
               }

@@ -53,6 +53,35 @@ class LocalVoicePlayer implements VoicePlayer {
   }
 }
 export const voicePlayer: VoicePlayer = new LocalVoicePlayer();
+export function metronomeTick(volume: number): () => void {
+  if (!context || context.state !== "running" || volume <= 0) return () => {};
+  const oscillator = context.createOscillator(),
+    gain = context.createGain();
+  oscillator.type = "sine";
+  oscillator.frequency.value = 650;
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  const now = context.currentTime;
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(
+    Math.max(0.001, volume * 0.12),
+    now + 0.008,
+  );
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+  oscillator.start();
+  oscillator.stop(now + 0.08);
+  oscillator.onended = () => {
+    oscillator.disconnect();
+    gain.disconnect();
+  };
+  return () => {
+    try {
+      oscillator.stop();
+    } catch {
+      /* Already ended. */
+    }
+  };
+}
 let context: AudioContext | null = null;
 export function unlockAudio() {
   voicePlayer.unlock();

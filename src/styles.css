@@ -1,5 +1,139 @@
 @import "tailwindcss";
 
+.closed-eyes {
+  display: inline-flex;
+  width: 110px;
+  color: var(--brand);
+}
+.closed-eyes svg {
+  width: 100%;
+}
+.closed-eyes.is-palming {
+  width: 140px;
+}
+.settings-program-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 25px;
+  margin: 22px 0;
+}
+.settings-program-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.settings-program-row strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+.settings-program-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin-top: 5px;
+}
+.schedule-settings {
+  border-top: 1px solid var(--border);
+  margin-top: 25px;
+  padding-top: 25px;
+}
+.schedule-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0;
+}
+.schedule-time {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 12px;
+  background: var(--soft);
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.schedule-add {
+  display: flex;
+  align-items: end;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+.schedule-add .field {
+  margin: 0;
+}
+.wake-status.active {
+  color: var(--brand);
+}
+.wake-status.unavailable {
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.day-details {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.day-details h3 {
+  font-size: 0.86rem;
+}
+.day-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.76rem;
+  margin-top: 10px;
+}
+.day-metrics span,
+.day-details p {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.day-details p {
+  margin-top: 8px;
+}
+.calendar-panel .calendar-day {
+  min-height: 50px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 1px;
+}
+.calendar-day .day-count {
+  font-size: 0.6rem;
+  line-height: 1;
+  font-weight: 650;
+  background: var(--brand);
+  color: var(--bg);
+  border-radius: 4px;
+  padding: 3px 4px;
+}
+.calendar-day[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #78a57a;
+}
+@media (max-width: 700px) {
+  .settings-program-list {
+    grid-template-columns: 1fr;
+  }
+  .program-settings .setting-field {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .program-settings .setting-field select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .schedule-add {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .schedule-add .button {
+    flex: 1;
+  }
+}
+
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #253e34;

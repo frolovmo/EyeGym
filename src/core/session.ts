@@ -30,6 +30,7 @@ export class SessionEngine {
       countdownMs: options.countdown ? 3000 : 0,
       awaitingInstruction: true,
       revision: 0,
+      guidanceHeard: [],
     };
   }
   static restore(saved: SessionSnapshot, clock: () => number) {
@@ -60,6 +61,12 @@ export class SessionEngine {
   }
   get snapshot() {
     return structuredClone(this.value);
+  }
+  markGuidance(key: string) {
+    if (!this.value.guidanceHeard.includes(key)) {
+      this.value.guidanceHeard.push(key);
+      this.emit();
+    }
   }
   get activeElapsed() {
     return (

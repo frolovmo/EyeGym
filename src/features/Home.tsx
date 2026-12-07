@@ -5,13 +5,12 @@ import {
   Clock3,
   Flame,
   Leaf,
-  Plus,
-  SlidersHorizontal,
   Sparkles,
   Sun,
   Wind,
 } from "lucide-react";
 import type { Program } from "../core/models";
+import { homeProgram } from "../core/programs";
 import { resolveProgram, seconds } from "../core/exercises";
 import { localDay, statistics } from "../core/statistics";
 import { useStore } from "../app/store";
@@ -20,30 +19,16 @@ import { Clock, EyeLogo } from "../components/ui";
 const programIcons = [Wind, Sun, Sparkles, Leaf];
 export function Home({
   onStart,
-  onEdit,
   onRecover,
 }: {
   onStart: (program: Program) => void;
-  onEdit: (program: Program) => void;
   onRecover: () => void;
 }) {
   const { t } = useTranslation();
   const { data, update } = useStore();
   const stats = statistics(data.history);
   const todayDone = stats.days.has(localDay());
-  const quick = data.programs.find((p) => p.id === "quick")!;
-  const create = () => {
-    if (data.programs.length >= 100) {
-      alert(t("tooManyPrograms"));
-      return;
-    }
-    onEdit({
-      id: crypto.randomUUID(),
-      name: t("newProgram"),
-      custom: true,
-      steps: [{ exerciseId: "blink", enabled: true }],
-    });
-  };
+  const quick = homeProgram(data);
   return (
     <>
       <section className="home-greeting">
@@ -79,9 +64,11 @@ export function Home({
             {t("today")}
           </span>
           <h2>{t("tagline")}</h2>
-          <p>{t("programDescription.quick")}</p>
+          <p>{quick.custom ? quick.name : t("programDescription.quick")}</p>
           <button className="button cream" onClick={() => onStart(quick)}>
-            {t("quickStart")}
+            {quick.custom
+              ? t("startNamed", { name: quick.name })
+              : t("quickStart")}
             <ArrowRight size={19} />
           </button>
           <span className="hero-meta">
@@ -143,13 +130,6 @@ export function Home({
                   <span className="program-icon">
                     <Icon size={25} strokeWidth={1.5} />
                   </span>
-                  <button
-                    className="icon-button"
-                    onClick={() => onEdit(program)}
-                    aria-label={`${t("configure")}: ${t(`program.${program.id}`)}`}
-                  >
-                    <SlidersHorizontal size={19} />
-                  </button>
                 </div>
                 <button
                   className="program-main"
@@ -176,10 +156,9 @@ export function Home({
             <h2>{t("custom")}</h2>
             <p>{t("customHint")}</p>
           </div>
-          <button className="button secondary" onClick={create}>
-            <Plus size={17} />
-            {t("createProgram")}
-          </button>
+          <a className="button secondary" href="#settings">
+            {t("manageInSettings")}
+          </a>
         </div>
         {data.programs
           .filter((p) => p.custom)
@@ -195,13 +174,6 @@ export function Home({
                   })}
                 </p>
               </div>
-              <button
-                className="icon-button"
-                aria-label={`${t("configure")}: ${p.name}`}
-                onClick={() => onEdit(p)}
-              >
-                <SlidersHorizontal size={19} />
-              </button>
               <button
                 className="icon-button"
                 aria-label={`${t("start")}: ${p.name}`}

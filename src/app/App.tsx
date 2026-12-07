@@ -14,6 +14,8 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 import type { Program, SessionSnapshot } from "../core/models";
 import { resolveProgram, seconds } from "../core/exercises";
 import { SessionEngine } from "../core/session";
+import { homeProgram } from "../core/programs";
+import { dueReminders } from "../core/reminders";
 import { localDay } from "../core/statistics";
 import { addRecord } from "../services/storage";
 import { unlockAudio, voicePlayer } from "../services/audio";
@@ -41,6 +43,7 @@ export function App() {
   const [complete, setComplete] = useState<SessionSnapshot | null>(null);
   const [message, setMessage] = useState("");
   const [reminder, setReminder] = useState(false);
+  const [scheduled, setScheduled] = useState<string[]>([]);
   const [swError, setSwError] = useState(false);
   const {
     offlineReady: [offlineReady, setOfflineReady],
@@ -82,6 +85,30 @@ export function App() {
     }, 1000);
     return () => clearInterval(timer);
   }, [data.settings.reminderMinutes, engine]);
+  useEffect(() => {
+    const check = () => {
+      if (document.hidden || engine) return;
+      const due = dueReminders(data.reminders, new Date());
+      if (!due.length) return;
+      setScheduled((ids) => [
+        ...new Set([...ids, ...due.map((x) => x.reminder.programId)]),
+      ]);
+      update((d) => ({
+        ...d,
+        reminders: d.reminders.map((r) => {
+          const delivery = due.find((x) => x.reminder.id === r.id);
+          return delivery ? { ...r, lastNotified: delivery.key } : r;
+        }),
+      }));
+    };
+    check();
+    const timer = window.setInterval(check, 15000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [data.reminders, engine, update]);
   useEffect(() => {
     if (engine || complete) window.scrollTo(0, 0);
   }, [engine, complete]);
@@ -147,6 +174,9 @@ export function App() {
     setComplete(null);
     location.hash = "home";
   };
+  const linkedProgram = page.startsWith("program/")
+    ? data.programs.find((p) => encodeURIComponent(p.id) === page.slice(8))
+    : undefined;
   if (engine)
     return <Training engine={engine} onFinish={finish} onExit={home} />;
   return (
@@ -212,7 +242,7 @@ export function App() {
               className="text-button"
               onClick={() => {
                 setReminder(false);
-                start(data.programs.find((p) => p.id === "quick")!);
+                start(homeProgram(data));
               }}
             >
               {t("start")}
@@ -226,12 +256,52 @@ export function App() {
             </button>
           </div>
         )}
+        {scheduled.map((id) => {
+          const program = data.programs.find((p) => p.id === id);
+          return program ? (
+            <div className="notice reminder" key={id} role="status">
+              <strong>{t("scheduledReminder", { name: program.name })}</strong>
+              <button
+                className="button secondary compact"
+                onClick={() => {
+                  setScheduled((ids) => ids.filter((x) => x !== id));
+                  start(program);
+                }}
+              >
+                {t("start")}
+              </button>
+              <button
+                className="icon-button"
+                aria-label={t("dismiss")}
+                onClick={() =>
+                  setScheduled((ids) => ids.filter((x) => x !== id))
+                }
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ) : null;
+        })}
+        {linkedProgram && !complete && (
+          <div className="notice">
+            <strong>
+              {t("scheduledReminder", {
+                name: linkedProgram.name ?? t(`program.${linkedProgram.id}`),
+              })}
+            </strong>
+            <button
+              className="button primary compact"
+              onClick={() => start(linkedProgram)}
+            >
+              {t("start")}
+            </button>
+          </div>
+        )}
         {complete ? (
           <Completion state={complete} onHome={home} />
-        ) : page === "home" ? (
+        ) : page === "home" || linkedProgram ? (
           <Home
             onStart={start}
-            onEdit={setEditor}
             onRecover={() => {
               if (data.checkpoint) {
                 unlockAudio();
@@ -248,7 +318,7 @@ export function App() {
         ) : page === "statistics" ? (
           <Activity />
         ) : page === "settings" ? (
-          <Settings />
+          <Settings onEdit={setEditor} />
         ) : (
           <p>{t("notFound")}</p>
         )}

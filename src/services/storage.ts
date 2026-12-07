@@ -7,6 +7,7 @@ import type {
   SessionSnapshot,
 } from "../core/models";
 import { exercises, presets, validDuration } from "../core/exercises";
+import { validTime } from "../core/reminders";
 
 export const STORAGE_KEY = "eyegym.v1";
 const object = (v: unknown): v is Record<string, unknown> =>
@@ -32,6 +33,10 @@ export function defaults(language = "en"): AppData {
       countdown: true,
       autoNext: true,
       reminderMinutes: 0,
+      homeProgramId: null,
+      keepAwake: true,
+      metronome: true,
+      repeatGuidance: false,
     },
     preferences: Object.fromEntries(
       exercises.map((e) => [
@@ -42,6 +47,7 @@ export function defaults(language = "en"): AppData {
     programs: structuredClone(presets),
     history: [],
     checkpoint: null,
+    reminders: [],
   };
 }
 function validProgram(p: unknown): p is Program {
@@ -122,6 +128,10 @@ function validCheckpoint(v: unknown): v is SessionSnapshot {
     number(v.activeMs, 0, 1e12) &&
     number(v.countdownMs, 0, 3000) &&
     typeof v.awaitingInstruction === "boolean" &&
+    Array.isArray(v.guidanceHeard) &&
+    v.guidanceHeard.length <= 128 &&
+    v.guidanceHeard.every((key) => text(key, 100)) &&
+    new Set(v.guidanceHeard).size === v.guidanceHeard.length &&
     typeof v.countdown === "boolean" &&
     typeof v.autoNext === "boolean" &&
     Array.isArray(v.completed) &&
@@ -134,6 +144,24 @@ function validCheckpoint(v: unknown): v is SessionSnapshot {
 }
 export function validateData(raw: unknown): AppData {
   if (!object(raw) || raw.version !== 1) throw new Error("Invalid schema");
+  // Additive migration: preserve every existing preference, program and session.
+  raw = structuredClone(raw);
+  if (!object(raw)) throw new Error("Invalid schema");
+  if (object(raw.settings)) {
+    for (const [key, value] of Object.entries({
+      homeProgramId: null,
+      keepAwake: true,
+      metronome: true,
+      repeatGuidance: false,
+    })) {
+      if (!(key in raw.settings)) raw.settings[key] = value;
+    }
+  }
+  if (object(raw.preferences) && !("palming" in raw.preferences))
+    raw.preferences.palming = { duration: 60, enabled: true };
+  if (!("reminders" in raw)) raw.reminders = [];
+  if (object(raw.checkpoint) && !("guidanceHeard" in raw.checkpoint))
+    raw.checkpoint.guidanceHeard = [];
   const s = raw.settings;
   if (
     !object(s) ||
@@ -145,9 +173,16 @@ export function validateData(raw: unknown): AppData {
     !/^#[0-9a-f]{6}$/i.test(s.targetColor) ||
     !number(s.volume, 0, 1) ||
     ![0, 20, 30, 60].includes(s.reminderMinutes as number) ||
-    !["sound", "voice", "countdown", "autoNext"].every(
-      (key) => typeof s[key] === "boolean",
-    )
+    !(s.homeProgramId === null || text(s.homeProgramId)) ||
+    ![
+      "sound",
+      "voice",
+      "countdown",
+      "autoNext",
+      "keepAwake",
+      "metronome",
+      "repeatGuidance",
+    ].every((key) => typeof s[key] === "boolean")
   )
     throw new Error("Invalid settings");
   const pref = raw.preferences;
@@ -181,6 +216,31 @@ export function validateData(raw: unknown): AppData {
     throw new Error("Invalid history");
   if (raw.checkpoint !== null && !validCheckpoint(raw.checkpoint))
     throw new Error("Invalid session");
+  if (
+    !Array.isArray(raw.reminders) ||
+    raw.reminders.length > 100 ||
+    !raw.reminders.every(
+      (r) =>
+        object(r) &&
+        text(r.id) &&
+        text(r.programId) &&
+        (raw.programs as Program[]).some(
+          (p) => p.custom && p.id === r.programId,
+        ) &&
+        typeof r.enabled === "boolean" &&
+        Array.isArray(r.times) &&
+        r.times.length >= 1 &&
+        r.times.length <= 12 &&
+        r.times.every(validTime) &&
+        new Set(r.times).size === r.times.length &&
+        (r.lastNotified === undefined ||
+          (typeof r.lastNotified === "string" &&
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.lastNotified))),
+    ) ||
+    new Set(raw.reminders.map((r) => r.id)).size !== raw.reminders.length ||
+    new Set(raw.reminders.map((r) => r.programId)).size !== raw.reminders.length
+  )
+    throw new Error("Invalid reminders");
   // Rebuild the top-level shape rather than retaining unrecognized fields.
   return structuredClone({
     version: 1,
@@ -189,6 +249,7 @@ export function validateData(raw: unknown): AppData {
     programs: raw.programs,
     history: raw.history,
     checkpoint: raw.checkpoint,
+    reminders: raw.reminders,
   }) as unknown as AppData;
 }
 export function loadData(

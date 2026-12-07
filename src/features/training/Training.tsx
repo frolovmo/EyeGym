@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   Expand,
   Hand,
-  Leaf,
   Pause,
   Play,
   RotateCcw,
@@ -21,8 +20,15 @@ import { exercises, phase, seconds, trajectory } from "../../core/exercises";
 import { statistics } from "../../core/statistics";
 import { SessionEngine } from "../../core/session";
 import { useStore } from "../../app/store";
-import { Clock, EyeLogo } from "../../components/ui";
-import { chime, unlockAudio, voicePlayer } from "../../services/audio";
+import { Clock, EyeLogo, ClosedEyes } from "../../components/ui";
+import { keepScreenAwake } from "../../services/wakeLock";
+import type { WakeLockState } from "../../services/wakeLock";
+import {
+  chime,
+  metronomeTick,
+  unlockAudio,
+  voicePlayer,
+} from "../../services/audio";
 
 function ExerciseStage({
   state,
@@ -148,7 +154,11 @@ function ExerciseStage({
         <div className="stage-center">
           {state.status === "PREPARING" ? (
             <>
-              <EyeLogo />
+              {step.exerciseId === "relax" || step.exerciseId === "palming" ? (
+                <ClosedEyes palming={step.exerciseId === "palming"} />
+              ) : (
+                <EyeLogo />
+              )}
               {state.awaitingInstruction ? (
                 <h2>{t("prepare")}</h2>
               ) : (
@@ -166,7 +176,11 @@ function ExerciseStage({
             </>
           ) : state.status === "PAUSED" ? (
             <>
-              <Pause size={42} strokeWidth={1.2} />
+              {step.exerciseId === "relax" || step.exerciseId === "palming" ? (
+                <ClosedEyes palming={step.exerciseId === "palming"} />
+              ) : (
+                <Pause size={42} strokeWidth={1.2} />
+              )}
               <h2>{t("paused")}</h2>
               <p>{t("ready")}</p>
             </>
@@ -193,8 +207,10 @@ function ExerciseStage({
                   </svg>
                   <Hand size={24} />
                 </div>
-              ) : step.exerciseId === "relax" ? (
-                <Leaf size={55} strokeWidth={1.2} />
+              ) : step.exerciseId === "relax" ||
+                step.exerciseId === "palming" ||
+                (step.exerciseId === "blink" && cue === "close") ? (
+                <ClosedEyes palming={step.exerciseId === "palming"} />
               ) : (
                 <EyeLogo />
               )}
@@ -224,6 +240,14 @@ export function Training({
   const [state, setState] = useState(engine.snapshot);
   const [audioFailed, setAudioFailed] = useState(false);
   const [reverse, setReverse] = useState(false);
+  const [wake, setWake] = useState<WakeLockState>("idle");
+  const awake =
+    data.settings.keepAwake &&
+    (state.status === "RUNNING" || state.status === "PREPARING");
+  useEffect(() => {
+    if (!awake) return;
+    return keepScreenAwake(setWake);
+  }, [awake]);
   const checkpointAt = useRef("");
   const finished = useRef(false);
   const step = state.steps[state.index];
@@ -279,7 +303,7 @@ export function Training({
       }
       return;
     }
-    const bucket = `${state.status}:${state.index}:${state.revision}:${state.awaitingInstruction}:${Math.floor(state.activeMs / 5000)}`;
+    const bucket = `${state.status}:${state.index}:${state.revision}:${state.awaitingInstruction}:${state.guidanceHeard.length}:${Math.floor(state.activeMs / 5000)}`;
     if (checkpointAt.current !== bucket) {
       checkpointAt.current = bucket;
       update((d) => ({ ...d, checkpoint: state }));
@@ -287,21 +311,36 @@ export function Training({
   }, [state, update, onFinish, data.settings.sound, data.settings.volume]);
   useEffect(() => {
     let cancelled = false;
-    if (
-      state.status === "PREPARING" &&
-      state.awaitingInstruction &&
-      data.settings.voice
-    ) {
-      void voicePlayer
-        .play(step.exerciseId, data.settings.language, data.settings.volume)
-        .then((ok) => {
-          if (cancelled) return;
-          if (ok) engine.instructionDone();
-          else setAudioFailed(true);
-        });
+    let stopTick = () => {};
+    let transition = 0;
+    const key = `intro:${step.exerciseId}`;
+    if (state.status === "PREPARING" && state.awaitingInstruction) {
+      if (
+        !data.settings.repeatGuidance &&
+        engine.snapshot.guidanceHeard.includes(key)
+      ) {
+        if (data.settings.metronome)
+          stopTick = metronomeTick(data.settings.volume);
+        transition = window.setTimeout(
+          () => engine.instructionDone(),
+          data.settings.metronome ? 85 : 0,
+        );
+      } else if (data.settings.voice) {
+        void voicePlayer
+          .play(step.exerciseId, data.settings.language, data.settings.volume)
+          .then((ok) => {
+            if (cancelled) return;
+            if (ok) {
+              engine.markGuidance(key);
+              engine.instructionDone();
+            } else setAudioFailed(true);
+          });
+      }
     }
     return () => {
       cancelled = true;
+      clearTimeout(transition);
+      stopTick();
       voicePlayer.stop();
     };
   }, [
@@ -314,27 +353,45 @@ export function Training({
     data.settings.voice,
     data.settings.language,
     data.settings.volume,
+    data.settings.repeatGuidance,
+    data.settings.metronome,
   ]);
   useEffect(() => {
-    if (state.status !== "RUNNING" || !cue || !data.settings.voice) return;
+    if (state.status !== "RUNNING" || !cue) return;
     let cancelled = false;
-    void voicePlayer
-      .play(`cue-${cue}`, data.settings.language, data.settings.volume)
-      .then((ok) => {
-        if (!ok && !cancelled) setAudioFailed(true);
-      });
+    const key = `cue:${step.exerciseId}:${cue}`;
+    const speak =
+      data.settings.voice &&
+      (data.settings.repeatGuidance ||
+        !engine.snapshot.guidanceHeard.includes(key));
+    let stopTick = () => {};
+    if (speak) {
+      void voicePlayer
+        .play(`cue-${cue}`, data.settings.language, data.settings.volume)
+        .then((ok) => {
+          if (cancelled) return;
+          if (ok) engine.markGuidance(key);
+          else setAudioFailed(true);
+        });
+    } else if (data.settings.metronome)
+      stopTick = metronomeTick(data.settings.volume);
     return () => {
       cancelled = true;
+      stopTick();
       voicePlayer.stop();
     };
   }, [
+    engine,
     state.status,
     state.index,
     state.revision,
+    step.exerciseId,
     cue,
     data.settings.voice,
     data.settings.language,
     data.settings.volume,
+    data.settings.repeatGuidance,
+    data.settings.metronome,
   ]);
   const currentRemaining = Math.max(
     0,
@@ -504,6 +561,17 @@ export function Training({
           {t("replay")}
         </button>
         <p>{t("safetyShort")}</p>
+        {awake && (
+          <p className={`wake-status ${wake}`} role="status">
+            {t(
+              wake === "active"
+                ? "wakeActive"
+                : wake === "unavailable"
+                  ? "wakeUnavailable"
+                  : "keepAwake",
+            )}
+          </p>
+        )}
       </div>
       <div
         className="session-progress"

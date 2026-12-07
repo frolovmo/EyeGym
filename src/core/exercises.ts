@@ -11,9 +11,9 @@ export const MIN_DURATION = 10;
 export const MAX_DURATION = 600;
 export const exercises: Exercise[] = exerciseIds.map((id, index) => ({
   id,
-  duration: id === "focus" || id === "relax" ? 60 : 30,
+  duration: id === "focus" || id === "relax" || id === "palming" ? 60 : 30,
   moving: index >= 1 && index <= 5,
-  massage: index >= 8,
+  massage: ["temple", "forehead", "jaw"].includes(id),
 }));
 const step = (exerciseId: ExerciseId, duration: number, speed?: number) => ({
   exerciseId,
@@ -101,7 +101,7 @@ export function phase(
     return Math.floor(elapsed / 10) % 2 === 0 ? "near" : "far";
   if (id === "blink")
     return Math.floor(elapsed / 4) % 2 === 0 ? "close" : "open";
-  if (id === "relax") return "breathe";
+  if (id === "relax" || id === "palming") return "breathe";
   if (id === "temple" || id === "forehead" || id === "jaw") return "gentle";
   if (id === "horizontal")
     return Math.cos(((elapsed * Math.PI) / 4) * speed) >= 0 ? "right" : "left";

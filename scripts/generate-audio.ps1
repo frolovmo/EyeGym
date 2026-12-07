@@ -1,3 +1,4 @@
+param([string]$ExerciseId)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Speech
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -11,10 +12,12 @@ foreach ($language in @('en', 'ru')) {
     $audioFormat = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
     try {
         foreach ($exercise in $resource.e.PSObject.Properties) {
+            if ($ExerciseId -and $exercise.Name -ne $ExerciseId) { continue }
             $speaker.SetOutputToWaveFile((Join-Path $audioDirectory "$($exercise.Name).wav"), $audioFormat)
             $speaker.Speak($exercise.Value.voice)
             $speaker.SetOutputToNull()
         }
+        if ($ExerciseId) { continue }
         foreach ($cue in $resource.cues.PSObject.Properties) {
             $speaker.SetOutputToWaveFile((Join-Path $audioDirectory "cue-$($cue.Name).wav"), $audioFormat)
             $speaker.Speak($cue.Value)

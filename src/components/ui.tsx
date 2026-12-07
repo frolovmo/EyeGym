@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Circle,
   Eye,
+  EyeClosed,
   Hand,
   Infinity as InfinityIcon,
   Leaf,
@@ -17,6 +18,33 @@ import {
 import type { ExerciseId } from "../core/models";
 import { MAX_DURATION, MIN_DURATION, validDuration } from "../core/exercises";
 
+export function ClosedEyes({ palming = false }: { palming?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <span
+      className={`closed-eyes ${palming ? "is-palming" : ""}`}
+      role="img"
+      aria-label={t(palming ? "palmingLabel" : "closedEyes")}
+    >
+      <svg viewBox="0 0 140 95" fill="none" aria-hidden="true">
+        <path
+          d="M22 40q18 22 36 0m24 0q18 22 36 0M29 48l-5 9m21-3v10m44-16-5 9m21-3v10"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        {palming && (
+          <path
+            d="M10 73C-2 30 8 9 34 14L61 23M130 73c12-43 2-64-24-59L79 23"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        )}
+      </svg>
+    </span>
+  );
+}
 export function EyeLogo({ small = false }: { small?: boolean }) {
   return (
     <span className={`eye-logo ${small ? "small" : ""}`} aria-hidden="true">
@@ -44,6 +72,7 @@ const icons = {
   temple: Hand,
   forehead: Sparkles,
   jaw: Hand,
+  palming: EyeClosed,
 };
 export function ExerciseIcon({ id }: { id: ExerciseId }) {
   const Icon = icons[id];
@@ -88,7 +117,11 @@ export function Toggle({
     <label className="toggle-row" htmlFor={id}>
       <span>
         <span className="label-title">{label}</span>
-        {description && <span className="field-hint" id={`${id}-description`}>{description}</span>}
+        {description && (
+          <span className="field-hint" id={`${id}-description`}>
+            {description}
+          </span>
+        )}
       </span>
       <input
         id={id}

@@ -9,7 +9,7 @@ import {
   Upload,
   Volume2,
 } from "lucide-react";
-import type { Settings as SettingsType } from "../core/models";
+import type { Program, Settings as SettingsType } from "../core/models";
 import { useStore } from "../app/store";
 import { defaults, validateData } from "../services/storage";
 import { unlockAudio, voicePlayer } from "../services/audio";
@@ -19,9 +19,10 @@ import {
   PageTitle,
   Toggle,
 } from "../components/ui";
+import { ProgramSettings } from "./programs/ProgramSettings";
 import { exercises } from "../core/exercises";
 
-export function Settings() {
+export function Settings({ onEdit }: { onEdit: (program: Program) => void }) {
   const { t } = useTranslation();
   const { data, update, replace, reset } = useStore();
   const [message, setMessage] = useState("");
@@ -66,6 +67,7 @@ export function Settings() {
   return (
     <>
       <PageTitle title={t("settingsTitle")} subtitle={t("settingsIntro")} />
+      <ProgramSettings onEdit={onEdit} />
       <div className="settings-grid">
         <div>
           <section className="settings-panel panel">
@@ -104,6 +106,12 @@ export function Settings() {
           </section>
           <section className="settings-panel panel">
             <h2>{t("trainingSettings")}</h2>
+            <Toggle
+              label={t("keepAwake")}
+              description={t("keepAwakeHint")}
+              checked={s.keepAwake}
+              onChange={(v) => patch("keepAwake", v)}
+            />
             <label className="setting-field range-setting">
               {t("speed")}
               <input
@@ -170,6 +178,18 @@ export function Settings() {
               description={t("voiceHint")}
               checked={s.voice}
               onChange={(v) => patch("voice", v)}
+            />
+            <Toggle
+              label={t("repeatGuidance")}
+              description={t("repeatGuidanceHint")}
+              checked={s.repeatGuidance}
+              onChange={(v) => patch("repeatGuidance", v)}
+            />
+            <Toggle
+              label={t("metronome")}
+              description={t("metronomeHint")}
+              checked={s.metronome}
+              onChange={(v) => patch("metronome", v)}
             />
             <label className="setting-field range-setting">
               {t("volume")}
@@ -342,7 +362,7 @@ export function Settings() {
               <summary>{t("about")}</summary>
               <p>{t("disclaimer")}</p>
             </details>
-            <p className="version">{t("version", { version: "1.0.0" })}</p>
+            <p className="version">{t("version", { version: "1.1.0" })}</p>
           </section>
         </div>
       </div>

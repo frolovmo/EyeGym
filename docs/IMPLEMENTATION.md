@@ -13,7 +13,7 @@
 - No remote fonts, services, tracking or runtime requests except same-origin application assets.
 - Hash navigation works on GitHub Pages without a server rewrite. Vite's base controls all asset URLs.
 - A framework-independent engine accepts a monotonic clock and emits immutable snapshots. Browser lifecycle and audio belong to adapters.
-- All eleven exercises have duration preferences (10–600 whole seconds). Global inclusion takes precedence over program inclusion. Resolved settings are frozen at session start.
+- All twelve exercises have duration preferences (10–600 whole seconds). Global inclusion takes precedence over program inclusion. Resolved settings are frozen at session start.
 - The original eight exercises remain enabled by default. Three external massage exercises are opt-in. They are relaxation prompts, not treatment protocols; no eyelid or eyeball massage.
 - Extended default: blinking 60s, horizontal/vertical/diagonal/circular/figure-eight 60s each, near-far 120s, relaxation 120s = 600s.
 - A session is completed when its sequence ends with at least one fully completed exercise. Skips are not completions. Actual active time (including restarts) is recorded separately from planned time. Cancelled/all-skipped sessions do not contribute to statistics or streaks.
@@ -29,3 +29,14 @@
 ## Release checks
 
 Run lint, TypeScript, unit tests, production build and Playwright Chromium/WebKit mobile tests. Verify root and repository-subpath offline launches. Real-device iPhone installation, audio interruptions, accessibility and clinical review of wellness copy remain release checks that browser automation cannot replace.
+
+## December 7 improvements
+
+- Home defaults to a custom program when one exists; its selector and all program editing live in Settings. Quick Break is the fallback for users without custom programs.
+- Palming is available separately and in custom programs without changing existing preset durations. Closed-eye SVG artwork follows relaxation and blink phases.
+- Introductions and phase cues are spoken once per exercise/cue by default, with short metronome ticks for repeated phases and exercise entries. Guidance memory is checkpointed; settings can restore repeat narration or disable ticks. Program order is preserved.
+- Screen wake locks are requested only during preparation and running. Pause/completion/exit release the lock. Denial, unsupported browsers and battery restrictions remain graceful fallbacks.
+- Calendar dates show completed session counts and a selectable day summary with completed exercises, active time and session details.
+- Each custom program supports multiple daily local times. Visible-app delivery is deduplicated and misses are not replayed later. Optional recurring .ics events let a separate calendar handle closed-app alerts. No push backend or background timer was added.
+- The existing v1 data schema is upgraded additively during validation, retaining user history, settings and programs. Deleting a custom program also removes its in-app reminder schedule and resets its home preference.
+- Platform behavior references: https://webkit.org/blog/16574/webkit-features-in-safari-18-4/ and https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers.

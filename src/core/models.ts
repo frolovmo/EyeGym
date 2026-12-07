@@ -10,6 +10,7 @@ export const exerciseIds = [
   "temple",
   "forehead",
   "jaw",
+  "palming",
 ] as const;
 export type ExerciseId = (typeof exerciseIds)[number];
 export type Language = "en" | "ru";
@@ -53,6 +54,17 @@ export interface Settings {
   countdown: boolean;
   autoNext: boolean;
   reminderMinutes: number;
+  homeProgramId: string | null;
+  keepAwake: boolean;
+  metronome: boolean;
+  repeatGuidance: boolean;
+}
+export interface ProgramReminder {
+  id: string;
+  programId: string;
+  enabled: boolean;
+  times: string[];
+  lastNotified?: string;
 }
 export interface SessionRecord {
   id: string;
@@ -81,6 +93,7 @@ export interface SessionSnapshot {
   countdownMs: number;
   awaitingInstruction: boolean;
   revision: number;
+  guidanceHeard: string[];
   countdown: boolean;
   autoNext: boolean;
 }
@@ -91,4 +104,5 @@ export interface AppData {
   programs: Program[];
   history: SessionRecord[];
   checkpoint: SessionSnapshot | null;
+  reminders: ProgramReminder[];
 }
