@@ -121,7 +121,10 @@ test("completed exercise persists once; interrupted sessions recover paused", as
     void dialog.accept();
   });
   await page.reload();
-  await page.goto("/#home");
+  await page
+    .getByRole("link", { name: "Home", exact: true })
+    .last()
+    .click();
   await page
     .getByRole("button", { name: "Continue break", exact: true })
     .click();
