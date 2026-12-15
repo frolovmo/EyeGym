@@ -12,7 +12,11 @@ import {
 } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import type { Program, SessionSnapshot } from "../core/models";
-import { resolveProgram, seconds } from "../core/exercises";
+import {
+  requiresClinicalGuidance,
+  resolveProgram,
+  seconds,
+} from "../core/exercises";
 import { SessionEngine } from "../core/session";
 import { homeProgram } from "../core/programs";
 import { dueReminders } from "../core/reminders";
@@ -20,7 +24,7 @@ import { localDay } from "../core/statistics";
 import { addRecord } from "../services/storage";
 import { unlockAudio, voicePlayer } from "../services/audio";
 import { useStore } from "./store";
-import { EyeLogo } from "../components/ui";
+import { EyeLogo, Modal } from "../components/ui";
 import { Home } from "../features/Home";
 import { Library } from "../features/Library";
 import { Activity } from "../features/Activity";
@@ -40,6 +44,7 @@ export function App() {
   const [page, setPage] = useState(location.hash.slice(1) || "home");
   const [editor, setEditor] = useState<Program | null>(null);
   const [engine, setEngine] = useState<SessionEngine | null>(null);
+  const [clinicalProgram, setClinicalProgram] = useState<Program | null>(null);
   const [complete, setComplete] = useState<SessionSnapshot | null>(null);
   const [message, setMessage] = useState("");
   const [reminder, setReminder] = useState(false);
@@ -112,10 +117,15 @@ export function App() {
   useEffect(() => {
     if (engine || complete) window.scrollTo(0, 0);
   }, [engine, complete]);
-  const start = (program: Program) => {
+  const start = (program: Program, clinicalConfirmed = false) => {
     const steps = resolveProgram(program, data);
     if (!steps.length) {
       setMessage("emptyProgram");
+      return;
+    }
+    if (requiresClinicalGuidance(steps) && !clinicalConfirmed) {
+      setEditor(null);
+      setClinicalProgram(program);
       return;
     }
     if (data.checkpoint && !confirm(t("exitConfirm"))) return;
@@ -304,6 +314,11 @@ export function App() {
             onStart={start}
             onRecover={() => {
               if (data.checkpoint) {
+                if (
+                  requiresClinicalGuidance(data.checkpoint.steps) &&
+                  !confirm(t("clinicalConfirm"))
+                )
+                  return;
                 unlockAudio();
                 setEngine(
                   SessionEngine.restore(data.checkpoint, () =>
@@ -358,10 +373,47 @@ export function App() {
       </nav>
       {editor && (
         <ProgramEditor
+          key={editor.id}
           program={editor}
           onClose={() => setEditor(null)}
           onStart={start}
         />
+      )}
+      {clinicalProgram && (
+        <Modal
+          title={t("clinicalTitle")}
+          onClose={() => setClinicalProgram(null)}
+        >
+          <p>{t("clinicalHint")}</p>
+          <p className="clinical-warning">{t("clinicalWarning")}</p>
+          <p>{t("clinicalConfirm")}</p>
+          <a
+            className="text-button"
+            href="https://www.plymouthhospitals.nhs.uk/display-pil/pil-eye-exercises-6845"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t("clinicalSource")}
+          </a>
+          <div className="button-row">
+            <button
+              className="button primary"
+              onClick={() => {
+                const program = clinicalProgram;
+                setClinicalProgram(null);
+                start(program, true);
+              }}
+            >
+              {t("clinicalStart")}
+            </button>
+            <button
+              className="button secondary"
+              onClick={() => setClinicalProgram(null)}
+            >
+              {t("cancel")}
+            </button>
+          </div>
+        </Modal>
       )}
       {needRefresh && !complete && (
         <div className="update-toast" role="status">

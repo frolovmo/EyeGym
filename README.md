@@ -1,6 +1,6 @@
 # EyeGym
 
-A mobile-first, free eye-break PWA for gentle movement, relaxation and time away from the screen. English and Russian, offline spoken guidance, twelve configurable exercises, four presets, custom programs and local activity history. No accounts, ads, analytics, backend or external runtime services.
+A mobile-first, free eye-break PWA for gentle movement, relaxation and time away from the screen. English and Russian, offline spoken guidance, fourteen configurable exercises, five presets, custom programs and local activity history. No accounts, ads, analytics, backend or external runtime services.
 
 EyeGym is a wellness tool, not medical treatment. It does not improve refractive error or treat eye disease. Stop with pain, dizziness, double vision or discomfort and seek professional advice. Massage prompts cover external temples, forehead and jaw only; no eye or eyelid pressure.
 
@@ -33,7 +33,7 @@ The subpath check builds into the ignored `dist-subpath` directory, serves port 
 ## Application
 
 - Home: starts your selected custom program (or first custom program), falling back to Quick Break only when no custom programs exist. Program creation, editing and home shortcut preferences live in Settings.
-- Exercises: all twelve exercises, individual starts, global inclusion and durations.
+- Exercises: all fourteen exercises, individual starts, global inclusion and durations.
 - Training: localized instructions, optional narration/countdown, bounded animated SVG guides and targets, pause/resume, previous/next, restart, direction reversal and best-effort fullscreen.
 - Activity: local completion dates, weekly minutes, monthly calendar, history and streaks.
 - Settings: language, system/light/dark theme, target preferences, sound/voice, reminders, exercise defaults, validated backup import/export and reset.
@@ -122,3 +122,17 @@ Calendar badges now show sessions per day. Tap a date for completed exercises, a
 Settings supports up to 12 daily reminder times for each custom program. In-app reminders fire at matching local times while visible and idle, are deduplicated across reloads, and do not catch up missed times. To get alerts while EyeGym is closed, export the recurring .ics events and import them into a calendar synced to the iPhone. Calendar controls alert delivery. Import on a computer if iPhone does not offer an import action. Editing or deleting the schedule in EyeGym does not modify events already imported into a separate calendar; remove those events before re-importing. No background web notification service or backend was added.
 
 The v1 storage key remains valid. New preferences, schedules, Palming and guidance memory are added without clearing existing settings, programs or history. Backups from the original version are still accepted.
+
+## Program management and orthoptic templates (1.2)
+
+The home-program selector includes all five presets and every custom program. Automatic selection retains the earlier first-custom/Quick Break behavior. You can keep up to 100 custom programs, create another with a fresh draft and suggested name, and delete one directly from Settings. Deletion removes its in-app reminder schedule and resets its selected shortcut, while preserving completed history and other programs.
+
+The new Strabismus / orthoptic plan is an editable template containing smooth convergence, rest, jump convergence and rest. Both new exercises carry a clinician-guided badge in the library, editor, settings and training. Starting them, individually or within any program, requires confirmation that an orthoptist prescribed and demonstrated those exercises and that timings match the prescription. They use real targets, not simulated depth on the phone; there is no on-screen convergence target or imposed phase cadence. The default 30-second entries are timer placeholders, not a therapeutic dose. Neither this template nor the general wellness exercises is presented as a universal strabismus treatment.
+
+Clinical context and patient instructions:
+
+- https://engage.aapos.org/glossary/exotropia
+- https://www.plymouthhospitals.nhs.uk/display-pil/pil-eye-exercises-6845
+- https://www.gloshospitals.nhs.uk/your-visit/patient-information-leaflets/convergence-exercises/
+
+Existing backups gain the new preset and exercise preferences without losing old programs, even when the old 100-program limit was reached. Offline English/Russian narration is bundled for both new entries. A physical-device review and review of medical copy by a qualified eye-care professional remain release checks beyond automated testing.

@@ -159,6 +159,20 @@ export function validateData(raw: unknown): AppData {
   }
   if (object(raw.preferences) && !("palming" in raw.preferences))
     raw.preferences.palming = { duration: 60, enabled: true };
+  if (object(raw.preferences)) {
+    for (const key of ["convergence", "jumpConvergence"]) {
+      if (!(key in raw.preferences))
+        raw.preferences[key] = { duration: 30, enabled: true };
+    }
+  }
+  if (
+    Array.isArray(raw.programs) &&
+    !raw.programs.some((p) => object(p) && p.id === "strabismus")
+  ) {
+    raw.programs.push(
+      structuredClone(presets.find((p) => p.id === "strabismus")!),
+    );
+  }
   if (!("reminders" in raw)) raw.reminders = [];
   if (object(raw.checkpoint) && !("guidanceHeard" in raw.checkpoint))
     raw.checkpoint.guidanceHeard = [];
@@ -199,7 +213,7 @@ export function validateData(raw: unknown): AppData {
     throw new Error("Invalid exercise preferences");
   if (
     !Array.isArray(raw.programs) ||
-    raw.programs.length > 100 ||
+    raw.programs.length > 105 ||
     !raw.programs.every(validProgram) ||
     new Set(raw.programs.map((p) => p.id)).size !== raw.programs.length ||
     !presets.every((p) =>

@@ -14,6 +14,7 @@ export const exercises: Exercise[] = exerciseIds.map((id, index) => ({
   duration: id === "focus" || id === "relax" || id === "palming" ? 60 : 30,
   moving: index >= 1 && index <= 5,
   massage: ["temple", "forehead", "jaw"].includes(id),
+  clinical: ["convergence", "jumpConvergence"].includes(id),
 }));
 const step = (exerciseId: ExerciseId, duration: number, speed?: number) => ({
   exerciseId,
@@ -48,7 +49,19 @@ export const presets: Program[] = [
         step(e.id, e.id === "focus" || e.id === "relax" ? 120 : 60, 0.65),
       ),
   },
+  {
+    id: "strabismus",
+    steps: [
+      step("convergence", 30),
+      step("relax", 30),
+      step("jumpConvergence", 30),
+      step("relax", 30),
+    ],
+  },
 ];
+export const requiresClinicalGuidance = (
+  steps: Pick<ResolvedStep, "exerciseId">[],
+) => steps.some((s) => exercises.find((e) => e.id === s.exerciseId)?.clinical);
 export const validDuration = (value: number) =>
   Number.isInteger(value) && value >= MIN_DURATION && value <= MAX_DURATION;
 export function resolveProgram(

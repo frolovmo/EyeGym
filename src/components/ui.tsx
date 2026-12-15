@@ -73,7 +73,13 @@ const icons = {
   forehead: Sparkles,
   jaw: Hand,
   palming: EyeClosed,
+  convergence: ScanEye,
+  jumpConvergence: ScanEye,
 };
+export function ClinicalBadge() {
+  const { t } = useTranslation();
+  return <span className="clinical-badge">{t("clinicalBadge")}</span>;
+}
 export function ExerciseIcon({ id }: { id: ExerciseId }) {
   const Icon = icons[id];
   return (

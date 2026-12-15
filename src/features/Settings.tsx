@@ -16,6 +16,7 @@ import { unlockAudio, voicePlayer } from "../services/audio";
 import {
   DurationInput,
   ExerciseIcon,
+  ClinicalBadge,
   PageTitle,
   Toggle,
 } from "../components/ui";
@@ -230,7 +231,10 @@ export function Settings({ onEdit }: { onEdit: (program: Program) => void }) {
               <details className="preference-detail" key={e.id}>
                 <summary>
                   <ExerciseIcon id={e.id} />
-                  <span>{t(`e.${e.id}.name`)}</span>
+                  <span>
+                    {t(`e.${e.id}.name`)}
+                    {e.clinical && <ClinicalBadge />}
+                  </span>
                   <small>
                     {t(data.preferences[e.id].enabled ? "enabled" : "disabled")}
                   </small>
@@ -362,7 +366,7 @@ export function Settings({ onEdit }: { onEdit: (program: Program) => void }) {
               <summary>{t("about")}</summary>
               <p>{t("disclaimer")}</p>
             </details>
-            <p className="version">{t("version", { version: "1.1.0" })}</p>
+            <p className="version">{t("version", { version: "1.2.0" })}</p>
           </section>
         </div>
       </div>

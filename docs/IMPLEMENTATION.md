@@ -13,7 +13,7 @@
 - No remote fonts, services, tracking or runtime requests except same-origin application assets.
 - Hash navigation works on GitHub Pages without a server rewrite. Vite's base controls all asset URLs.
 - A framework-independent engine accepts a monotonic clock and emits immutable snapshots. Browser lifecycle and audio belong to adapters.
-- All twelve exercises have duration preferences (10–600 whole seconds). Global inclusion takes precedence over program inclusion. Resolved settings are frozen at session start.
+- All fourteen exercises have duration preferences (10–600 whole seconds). Global inclusion takes precedence over program inclusion. Resolved settings are frozen at session start.
 - The original eight exercises remain enabled by default. Three external massage exercises are opt-in. They are relaxation prompts, not treatment protocols; no eyelid or eyeball massage.
 - Extended default: blinking 60s, horizontal/vertical/diagonal/circular/figure-eight 60s each, near-far 120s, relaxation 120s = 600s.
 - A session is completed when its sequence ends with at least one fully completed exercise. Skips are not completions. Actual active time (including restarts) is recorded separately from planned time. Cancelled/all-skipped sessions do not contribute to statistics or streaks.
@@ -40,3 +40,11 @@ Run lint, TypeScript, unit tests, production build and Playwright Chromium/WebKi
 - Each custom program supports multiple daily local times. Visible-app delivery is deduplicated and misses are not replayed later. Optional recurring .ics events let a separate calendar handle closed-app alerts. No push backend or background timer was added.
 - The existing v1 data schema is upgraded additively during validation, retaining user history, settings and programs. Deleting a custom program also removes its in-app reminder schedule and resets its home preference.
 - Platform behavior references: https://webkit.org/blog/16574/webkit-features-in-safari-18-4/ and https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers.
+
+## December 15 improvements
+
+- Explicit home selection now resolves every built-in or custom program before the automatic fallback. Home copy reflects the selected preset rather than always describing Quick Break.
+- Multiple custom programs get fresh IDs, fresh editor state and unique suggested names. Settings exposes Delete directly; both delete entry points use one domain helper that preserves history and cleans the selected shortcut and schedules.
+- Two real-target, clinician-guided convergence entries and a marked orthoptic preset are added. General strabismus efficacy is not claimed. The preset is a customizable timer template, not a prescribed treatment dose. Clinical entry points, including restored sessions, require confirmation of a prescribed plan.
+- The new preset migrates into existing storage. The total limit is 105 (five presets plus 100 user programs), preventing rejection of old backups already at the previous 100-total limit.
+- Validation includes selecting built-in defaults with multiple saved user programs, creating two programs through the actual UI, deleting selected user programs, guarding clinical starts, and migrating a full older backup.

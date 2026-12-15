@@ -11,6 +11,8 @@ export const exerciseIds = [
   "forehead",
   "jaw",
   "palming",
+  "convergence",
+  "jumpConvergence",
 ] as const;
 export type ExerciseId = (typeof exerciseIds)[number];
 export type Language = "en" | "ru";
@@ -20,6 +22,7 @@ export interface Exercise {
   duration: number;
   massage?: boolean;
   moving?: boolean;
+  clinical?: boolean;
 }
 export interface ExercisePreference {
   duration: number;

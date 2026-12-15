@@ -5,7 +5,7 @@ import { dailyActivity, dueReminders, validTime } from "./reminders";
 import { reminderCalendar } from "../services/calendar";
 import { keepScreenAwake } from "../services/wakeLock";
 import type { ProgramReminder, SessionRecord } from "./models";
-import { SessionEngine } from './session';
+import { SessionEngine } from "./session";
 
 const custom = (id: string) => ({
   id,
@@ -14,13 +14,20 @@ const custom = (id: string) => ({
   steps: [{ exerciseId: "blink" as const, enabled: true }],
 });
 describe("home preference and data migration", () => {
-  it('retains heard guidance through recovery so repeated exercises stay quiet', () => {
-    const engine = new SessionEngine([{ exerciseId:'blink',duration:30,speed:1 }], 'test', { id:'id',autoNext:true,countdown:false }, () => 0);
-    engine.start(); engine.markGuidance('intro:blink'); engine.markGuidance('intro:blink');
-    expect(engine.snapshot.guidanceHeard).toEqual(['intro:blink']);
+  it("retains heard guidance through recovery so repeated exercises stay quiet", () => {
+    const engine = new SessionEngine(
+      [{ exerciseId: "blink", duration: 30, speed: 1 }],
+      "test",
+      { id: "id", autoNext: true, countdown: false },
+      () => 0,
+    );
+    engine.start();
+    engine.markGuidance("intro:blink");
+    engine.markGuidance("intro:blink");
+    expect(engine.snapshot.guidanceHeard).toEqual(["intro:blink"]);
     const restored = SessionEngine.restore(engine.snapshot, () => 1000);
-    expect(restored.snapshot.guidanceHeard).toEqual(['intro:blink']);
-    expect(restored.snapshot.status).toBe('PAUSED');
+    expect(restored.snapshot.guidanceHeard).toEqual(["intro:blink"]);
+    expect(restored.snapshot.status).toBe("PAUSED");
   });
   it("prefers a custom program and falls back safely after deletion", () => {
     const data = defaults();

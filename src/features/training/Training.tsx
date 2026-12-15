@@ -20,7 +20,13 @@ import { exercises, phase, seconds, trajectory } from "../../core/exercises";
 import { statistics } from "../../core/statistics";
 import { SessionEngine } from "../../core/session";
 import { useStore } from "../../app/store";
-import { Clock, EyeLogo, ClosedEyes } from "../../components/ui";
+import {
+  Clock,
+  EyeLogo,
+  ClosedEyes,
+  ClinicalBadge,
+  ExerciseIcon,
+} from "../../components/ui";
 import { keepScreenAwake } from "../../services/wakeLock";
 import type { WakeLockState } from "../../services/wakeLock";
 import {
@@ -186,7 +192,9 @@ function ExerciseStage({
             </>
           ) : (
             <>
-              {massage ? (
+              {exercises.find((e) => e.id === step.exerciseId)?.clinical ? (
+                <ExerciseIcon id={step.exerciseId} />
+              ) : massage ? (
                 <div className="massage-illustration" aria-hidden="true">
                   <svg viewBox="0 0 180 180">
                     <path d="M53 71C53 5 127 5 127 71v39c0 58-74 58-74 0Z" />
@@ -215,6 +223,9 @@ function ExerciseStage({
                 <EyeLogo />
               )}
               <h2>{cue ? t(`cues.${cue}`) : t(`e.${step.exerciseId}.name`)}</h2>
+              {exercises.find((e) => e.id === step.exerciseId)?.clinical && (
+                <p>{t("realTargets")}</p>
+              )}
               {reduced && moving && <p>{t("reducedMotion")}</p>}
             </>
           )}
@@ -460,6 +471,12 @@ export function Training({
           {t("step", { current: state.index + 1, total: state.steps.length })}
         </p>
         <h1>{t(`e.${step.exerciseId}.name`)}</h1>
+        {exercises.find((e) => e.id === step.exerciseId)?.clinical && (
+          <>
+            <ClinicalBadge />
+            <p className="field-hint">{t("timerPlaceholder")}</p>
+          </>
+        )}
         <p>{t(`e.${step.exerciseId}.instructions`)}</p>
       </div>
       {audioFailed && (

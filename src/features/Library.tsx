@@ -5,6 +5,7 @@ import { exercises } from "../core/exercises";
 import type { ExerciseId, Program } from "../core/models";
 import { useStore } from "../app/store";
 import {
+  ClinicalBadge,
   DurationInput,
   ExerciseIcon,
   PageTitle,
@@ -40,17 +41,44 @@ export function Library({ onStart }: { onStart: (program: Program) => void }) {
           {t("audioFailed")}
         </p>
       )}
-      {[false, true].map((massage) => (
-        <section key={String(massage)}>
+      {["general", "massage", "clinical"].map((group) => (
+        <section key={group}>
           <div className="section-heading">
             <div>
-              <h2>{t(massage ? "massage" : "movement")}</h2>
-              {massage && <p>{t("massageHint")}</p>}
+              <h2>
+                {t(
+                  group === "clinical"
+                    ? "clinicalTitle"
+                    : group === "massage"
+                      ? "massage"
+                      : "movement",
+                )}
+              </h2>
+              {group === "massage" && <p>{t("massageHint")}</p>}
+              {group === "clinical" && (
+                <>
+                  <p>{t("clinicalHint")}</p>
+                  <a
+                    className="text-button"
+                    href="https://www.plymouthhospitals.nhs.uk/display-pil/pil-eye-exercises-6845"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t("clinicalSource")}
+                  </a>
+                </>
+              )}
             </div>
           </div>
           <div className="exercise-grid">
             {exercises
-              .filter((e) => !!e.massage === massage)
+              .filter((e) =>
+                group === "clinical"
+                  ? e.clinical
+                  : group === "massage"
+                    ? e.massage
+                    : !e.massage && !e.clinical,
+              )
               .map((e) => (
                 <article
                   className={`exercise-card panel ${data.preferences[e.id].enabled ? "" : "disabled-card"}`}
@@ -60,6 +88,7 @@ export function Library({ onStart }: { onStart: (program: Program) => void }) {
                     <ExerciseIcon id={e.id} />
                     <div>
                       <h3>{t(`e.${e.id}.name`)}</h3>
+                      {e.clinical && <ClinicalBadge />}
                       <p>{t(`e.${e.id}.description`)}</p>
                     </div>
                   </div>

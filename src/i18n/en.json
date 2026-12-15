@@ -23,13 +23,15 @@
     "quick": "Quick break",
     "daily": "Daily ritual",
     "relief": "Screen reset",
-    "extended": "Slow down"
+    "extended": "Slow down",
+    "strabismus": "Strabismus / orthoptic plan"
   },
   "programDescription": {
     "quick": "A small pause. A softer gaze.",
     "daily": "A balanced moment for all your eyes do.",
     "relief": "Unwind after a long stretch at your screen.",
-    "extended": "More space to move, focus, and relax."
+    "extended": "More space to move, focus, and relax.",
+    "strabismus": "A customizable template for prescribed convergence exercises, with rest breaks. Not a treatment for all strabismus."
   },
   "custom": "Your own rhythm",
   "createProgram": "Create a program",
@@ -64,7 +66,7 @@
   "tooMany": "Maximum 50 exercises per program.",
   "tooManyPrograms": "Maximum 100 programs.",
   "libraryTitle": "Move gently. Feel present.",
-  "libraryIntro": "Explore twelve ways to pause. Set your own pace.",
+  "libraryIntro": "Explore fourteen exercises. Clinician-guided exercises are marked separately.",
   "movement": "Movement & focus",
   "massage": "Optional massage",
   "massageHint": "Gentle external relaxation. Enable only the exercises you want.",
@@ -145,6 +147,18 @@
       "description": "A quiet moment with softly covered eyes.",
       "instructions": "Close your eyes gently. Cup clean palms over them without touching or pressing on your eyes or eyelids. Keep your nose clear and breathe naturally. Stop if uncomfortable.",
       "voice": "Palming. Close your eyes gently. Cup clean palms over them without touching or pressing on your eyes or eyelids. Keep your nose clear and breathe naturally. Stop if uncomfortable."
+    },
+    "convergence": {
+      "name": "Smooth convergence",
+      "description": "Real-target practice, only when prescribed.",
+      "instructions": "Only if prescribed and demonstrated by your orthoptist: follow a real pen or target slowly towards you, within the range they specified, keeping it single. If it doubles, return to a comfortable single view. Follow your prescribed repetitions and stop if symptoms persist. The screen is only a timer.",
+      "voice": "Smooth convergence. Only use this exercise if your orthoptist prescribed and demonstrated it. Follow a real target slowly within your prescribed range, keeping it single. If it doubles, return to a comfortable single view. Follow your prescribed repetitions. Stop if symptoms persist. This screen is only a timer."
+    },
+    "jumpConvergence": {
+      "name": "Jump convergence",
+      "description": "Switch real targets using your prescribed technique.",
+      "instructions": "Only if prescribed and demonstrated: shift focus between the real targets or dot-card positions your orthoptist selected. Keep the viewed target clear and single before switching. Use their distances, order, pace and repetitions. Stop if you cannot regain comfortable single vision. The screen is only a timer.",
+      "voice": "Jump convergence. Only use this exercise if prescribed and demonstrated. Shift focus between the real targets your orthoptist selected. Keep the viewed target clear and single before switching. Follow your prescribed distances, order, pace and repetitions. Stop if you cannot regain comfortable single vision. This screen is only a timer."
     }
   },
   "cues": {
@@ -274,7 +288,7 @@
   "previewMovement": "Preview movement",
   "homeProgram": "Home screen program",
   "homeProgramAuto": "Use my first custom program automatically",
-  "homeProgramHint": "Your custom program replaces Quick Break on the home panel. Quick Break appears when you have no custom programs.",
+  "homeProgramHint": "Choose any built-in or custom program for your home button. Automatic mode uses your first custom program, or Quick Break when none exists.",
   "managePrograms": "Programs & home screen",
   "manageProgramsHint": "Create programs, set their order and durations, and choose your home shortcut here.",
   "manageInSettings": "Manage programs in Settings",
@@ -307,5 +321,16 @@
   "reminderLimit": "Up to 12 reminders per day.",
   "previewRepeat": "Repeat: follow the same exercise gently.",
   "exportCalendar": "Export daily Calendar alerts",
-  "calendarReminderHint": "Import this .ics file into your calendar to get alerts when EyeGym is closed. Calendar controls alert delivery. Changing this schedule does not update imported events; remove old events before importing again. If iPhone does not offer import, import the file on a computer into a calendar that syncs to your phone."
+  "calendarReminderHint": "Import this .ics file into your calendar to get alerts when EyeGym is closed. Calendar controls alert delivery. Changing this schedule does not update imported events; remove old events before importing again. If iPhone does not offer import, import the file on a computer into a calendar that syncs to your phone.",
+  "customProgramsCount": "Your programs: {{count}} · create up to 100",
+  "deleteProgramNamed": "Delete program: {{name}}",
+  "clinicalBadge": "Strabismus · clinician-guided",
+  "clinicalTitle": "Strabismus / orthoptic exercises",
+  "clinicalHint": "Convergence exercises are intended for selected conditions such as convergence insufficiency, not every type of strabismus. Use only exercises your orthoptist has prescribed and demonstrated. Use real objects; an on-screen point does not simulate a change in depth.",
+  "clinicalWarning": "Use only your prescribed plan. The preset timings are editable placeholders, not a recommended treatment dose. Match the exercises, sequence, duration and repetitions to your orthoptist’s instructions. Do not use these as a general treatment for strabismus. Stop if you develop pain, dizziness, discomfort or persistent double vision, and seek advice from your eye-care professional.",
+  "clinicalConfirm": "These exercises require an individual prescription and demonstration from an orthoptist. Have these exact exercises been prescribed, and have you matched the steps and timing to your plan?",
+  "clinicalStart": "Use my prescribed plan",
+  "clinicalSource": "Read the clinical guidance",
+  "realTargets": "Use the real targets and technique your orthoptist showed you.",
+  "timerPlaceholder": "Timer placeholder — adjust to your prescribed plan"
 }

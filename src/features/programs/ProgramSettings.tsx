@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import type { Program, ProgramReminder } from "../../core/models";
 import { useStore } from "../../app/store";
-import { Clock, Toggle } from "../../components/ui";
+import { removeCustomProgram, nextProgramName } from "../../core/programs";
+import { Clock, Toggle, ClinicalBadge } from "../../components/ui";
 import { resolveProgram, seconds } from "../../core/exercises";
 import { validTime } from "../../core/reminders";
 import { reminderCalendar } from "../../services/calendar";
@@ -50,7 +51,7 @@ export function ProgramSettings({
         <select
           aria-label={t("homeProgram")}
           value={
-            custom.some((p) => p.id === data.settings.homeProgramId)
+            data.programs.some((p) => p.id === data.settings.homeProgramId)
               ? data.settings.homeProgramId!
               : ""
           }
@@ -65,19 +66,26 @@ export function ProgramSettings({
           }
         >
           <option value="">{t("homeProgramAuto")}</option>
-          {custom.map((p) => (
+          {data.programs.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name}
+              {p.custom ? p.name : t(`program.${p.id}`)}
             </option>
           ))}
         </select>
       </label>
       <p className="field-hint">{t("homeProgramHint")}</p>
+      <p className="field-hint">
+        {t("customProgramsCount", { count: custom.length })}
+      </p>
       <div className="settings-program-list">
         {data.programs.map((p) => (
           <div className="settings-program-row" key={p.id}>
             <div>
               <strong>{p.custom ? p.name : t(`program.${p.id}`)}</strong>
+              {(p.id === "strabismus" ||
+                p.steps.some((s) =>
+                  ["convergence", "jumpConvergence"].includes(s.exerciseId),
+                )) && <ClinicalBadge />}
               <small>
                 <Clock seconds={seconds(resolveProgram(p, data))} /> ·{" "}
                 {t("exerciseCount", { count: resolveProgram(p, data).length })}
@@ -90,16 +98,29 @@ export function ProgramSettings({
             >
               <SlidersHorizontal size={19} />
             </button>
+            {p.custom && (
+              <button
+                className="icon-button danger"
+                aria-label={t("deleteProgramNamed", { name: p.name })}
+                title={t("delete")}
+                onClick={() => {
+                  if (confirm(t("deleteConfirm")))
+                    update((d) => removeCustomProgram(d, p.id));
+                }}
+              >
+                <Trash2 size={19} />
+              </button>
+            )}
           </div>
         ))}
       </div>
       <button
         className="button secondary"
-        disabled={data.programs.length >= 100}
+        disabled={data.programs.length >= 105}
         onClick={() =>
           onEdit({
             id: crypto.randomUUID(),
-            name: t("newProgram"),
+            name: nextProgramName(data.programs, t("newProgram")),
             custom: true,
             steps: [{ exerciseId: "blink", enabled: true }],
           })

@@ -11,10 +11,14 @@ import {
 } from "lucide-react";
 import type { Program } from "../core/models";
 import { homeProgram } from "../core/programs";
-import { resolveProgram, seconds } from "../core/exercises";
+import {
+  resolveProgram,
+  seconds,
+  requiresClinicalGuidance,
+} from "../core/exercises";
 import { localDay, statistics } from "../core/statistics";
 import { useStore } from "../app/store";
-import { Clock, EyeLogo } from "../components/ui";
+import { Clock, EyeLogo, ClinicalBadge } from "../components/ui";
 
 const programIcons = [Wind, Sun, Sparkles, Leaf];
 export function Home({
@@ -64,11 +68,14 @@ export function Home({
             {t("today")}
           </span>
           <h2>{t("tagline")}</h2>
-          <p>{quick.custom ? quick.name : t("programDescription.quick")}</p>
+          {requiresClinicalGuidance(quick.steps) && <ClinicalBadge />}
+          <p>
+            {quick.custom ? quick.name : t(`programDescription.${quick.id}`)}
+          </p>
           <button className="button cream" onClick={() => onStart(quick)}>
-            {quick.custom
-              ? t("startNamed", { name: quick.name })
-              : t("quickStart")}
+            {quick.id === "quick"
+              ? t("quickStart")
+              : t("startNamed", { name: quick.custom ? quick.name : t(`program.${quick.id}`) })}
             <ArrowRight size={19} />
           </button>
           <span className="hero-meta">
@@ -113,7 +120,13 @@ export function Home({
           <h2>{t("programs")}</h2>
           <p>{t("programHint")}</p>
         </div>
-        <span className="section-number">01 — 04</span>
+        <span className="section-number">
+          01 —{" "}
+          {String(data.programs.filter((p) => !p.custom).length).padStart(
+            2,
+            "0",
+          )}
+        </span>
       </div>
       <div className="program-grid">
         {data.programs
@@ -136,6 +149,7 @@ export function Home({
                   onClick={() => onStart(program)}
                 >
                   <h3>{t(`program.${program.id}`)}</h3>
+                  {program.id === "strabismus" && <ClinicalBadge />}
                   <p>{t(`programDescription.${program.id}`)}</p>
                   <div className="program-footer">
                     <span>
@@ -167,6 +181,7 @@ export function Home({
               <Leaf size={22} />
               <div>
                 <h3>{p.name}</h3>
+                {requiresClinicalGuidance(p.steps) && <ClinicalBadge />}
                 <p>
                   <Clock seconds={seconds(resolveProgram(p, data))} /> ·{" "}
                   {t("exerciseCount", {

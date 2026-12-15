@@ -2,22 +2,49 @@ import { expect, test } from "@playwright/test";
 import { defaults } from "../src/services/storage";
 import { localDay } from "../src/core/statistics";
 
-test('scheduled custom program reminder fires once while open and stays deduplicated after reload', async ({ page }) => {
-  const data = defaults(); data.programs.push({ id:'scheduled',name:'My daily break',custom:true,steps:[{ exerciseId:'blink',enabled:true }] });
-  data.reminders = [{ id:'schedule',programId:'scheduled',enabled:true,times:['09:00'] }];
-  await page.addInitScript(value => {
-    if (localStorage.getItem('eyegym.v1')) return;
-    const now = new Date(); value.reminders[0].times = [`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`];
-    localStorage.setItem('eyegym.v1',JSON.stringify(value));
-  },data);
-  await page.goto('/');
-  await expect(page.getByText('Time for My daily break',{ exact:true })).toBeVisible();
-  const notice = page.locator('.notice').filter({ hasText:'Time for My daily break' });
-  await notice.getByRole('button',{ name:'Dismiss',exact:true }).click();
+test("scheduled custom program reminder fires once while open and stays deduplicated after reload", async ({
+  page,
+}) => {
+  const data = defaults();
+  data.programs.push({
+    id: "scheduled",
+    name: "My daily break",
+    custom: true,
+    steps: [{ exerciseId: "blink", enabled: true }],
+  });
+  data.reminders = [
+    { id: "schedule", programId: "scheduled", enabled: true, times: ["09:00"] },
+  ];
+  await page.addInitScript((value) => {
+    if (localStorage.getItem("eyegym.v1")) return;
+    const now = new Date();
+    value.reminders[0].times = [
+      `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+    ];
+    localStorage.setItem("eyegym.v1", JSON.stringify(value));
+  }, data);
+  await page.goto("/");
+  await expect(
+    page.getByText("Time for My daily break", { exact: true }),
+  ).toBeVisible();
+  const notice = page
+    .locator(".notice")
+    .filter({ hasText: "Time for My daily break" });
+  await notice.getByRole("button", { name: "Dismiss", exact: true }).click();
   await page.reload();
-  await expect(page.getByRole('heading',{ name:'Give your eyes a break.' })).toBeVisible();
-  await expect(page.getByText('Time for My daily break',{ exact:true })).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('eyegym.v1')!).reminders[0].lastNotified)).toBeTruthy();
+  await expect(
+    page.getByRole("heading", { name: "Give your eyes a break." }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Time for My daily break", { exact: true }),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("eyegym.v1")!).reminders[0]
+          .lastNotified,
+    ),
+  ).toBeTruthy();
 });
 
 const custom = (id: string) => ({

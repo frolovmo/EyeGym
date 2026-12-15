@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { removeCustomProgram } from "../../core/programs";
 import type { Program } from "../../core/models";
 import {
   exercises,
@@ -11,6 +12,7 @@ import {
 import { useStore } from "../../app/store";
 import {
   Clock,
+  ClinicalBadge,
   DurationInput,
   ExerciseIcon,
   Modal,
@@ -83,7 +85,12 @@ export function ProgramEditor({
             >
               <div className="editor-step-top">
                 <ExerciseIcon id={s.exerciseId} />
-                <strong>{t(`e.${s.exerciseId}.name`)}</strong>
+                <strong>
+                  {t(`e.${s.exerciseId}.name`)}
+                  {exercises.find((e) => e.id === s.exerciseId)?.clinical && (
+                    <ClinicalBadge />
+                  )}
+                </strong>
                 <div className="order-controls">
                   <button
                     className="icon-button"
@@ -177,6 +184,7 @@ export function ProgramEditor({
           {exercises.map((e) => (
             <option key={e.id} value={e.id}>
               {t(`e.${e.id}.name`)}
+              {e.clinical ? ` — ${t("clinicalBadge")}` : ""}
             </option>
           ))}
         </select>
@@ -227,20 +235,7 @@ export function ProgramEditor({
             className="text-button danger"
             onClick={() => {
               if (confirm(t("deleteConfirm"))) {
-                update((d) => ({
-                  ...d,
-                  programs: d.programs.filter((p) => p.id !== draft.id),
-                  reminders: d.reminders.filter(
-                    (r) => r.programId !== draft.id,
-                  ),
-                  settings: {
-                    ...d.settings,
-                    homeProgramId:
-                      d.settings.homeProgramId === draft.id
-                        ? null
-                        : d.settings.homeProgramId,
-                  },
-                }));
+                update((d) => removeCustomProgram(d, draft.id));
                 onClose();
               }
             }}

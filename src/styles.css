@@ -1,5 +1,45 @@
 @import "tailwindcss";
 
+.clinical-badge {
+  display: inline-block;
+  padding: 4px 7px;
+  margin-top: 6px;
+  border: 1px solid #a8a0b5;
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--soft);
+  font-size: 0.62rem;
+  line-height: 1.45;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+.hero .clinical-badge {
+  color: #eff5e8;
+  background: #ffffff15;
+  border-color: #d5debe65;
+}
+.clinical-warning {
+  border-left: 3px solid #9380a0;
+  background: var(--soft);
+  padding: 13px 15px;
+  margin: 17px 0;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+.settings-program-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.settings-program-row > div > .clinical-badge {
+  max-width: 100%;
+}
+.exercise-card-heading .clinical-badge {
+  display: inline-block;
+}
+.editor-step-top strong .clinical-badge {
+  display: block;
+}
+
 .closed-eyes {
   display: inline-flex;
   width: 110px;
