@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { exerciseAvailable, programAvailable } from "../config/features";
 import { exerciseIds } from "./models";
 import {
   exercises,
@@ -45,9 +46,11 @@ function fixture(count = 2, autoNext = true) {
 describe("exercise configuration", () => {
   it("defines unique exercises and exact default program totals", () => {
     expect(new Set(exercises.map((e) => e.id)).size).toBe(14);
-    expect(presets.map((p) => seconds(resolveProgram(p, defaults())))).toEqual([
-      120, 300, 300, 600, 120,
-    ]);
+    expect(presets.map((p) => seconds(resolveProgram(p, defaults())))).toEqual(
+      [120, 300, 300, 600, 120].map((duration, i) =>
+        programAvailable(presets[i]) ? duration : 0,
+      ),
+    );
     for (const e of exercises) expect(validDuration(e.duration)).toBe(true);
   });
   it("resolves inclusion and duration/speed overrides without mutating preferences", () => {
@@ -293,7 +296,7 @@ describe("persistence and statistics", () => {
           : [`${prefix}${key}`],
       );
     expect(keys(en).sort()).toEqual(keys(ru).sort());
-    for (const id of exerciseIds) {
+    for (const id of exerciseIds.filter((id) => exerciseAvailable(id))) {
       expect(en.e[id].voice.length).toBeGreaterThan(10);
       expect(ru.e[id].voice.length).toBeGreaterThan(10);
     }

@@ -1,5 +1,9 @@
 # EyeGym
 
+Store-distribution preparation, account differences and outstanding product-scope decisions are documented in [Store readiness](docs/STORE_READINESS.md). No native store build has been produced yet.
+
+Use [distribution feature switches](docs/FEATURE_FLAGS.md) to configure `main`, `main_google` and `main_apple` through `config/features.json`.
+
 A mobile-first, free eye-break PWA for gentle movement, relaxation and time away from the screen. English and Russian, offline spoken guidance, fourteen configurable exercises, five presets, custom programs and local activity history. No accounts, ads, analytics, backend or external runtime services.
 
 EyeGym is a wellness tool, not medical treatment. It does not improve refractive error or treat eye disease. Stop with pain, dizziness, double vision or discomfort and seek professional advice. Massage prompts cover external temples, forehead and jaw only; no eye or eyelid pressure.

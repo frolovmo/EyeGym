@@ -1,13 +1,16 @@
 import type { AppData, Program } from "./models";
+import { availablePrograms } from "../config/features";
 
 export function homeProgram(
   data: Pick<AppData, "settings" | "programs">,
 ): Program {
-  const custom = data.programs.filter((p) => p.custom);
+  const programs = availablePrograms(data.programs);
+  const custom = programs.filter((p) => p.custom);
   return (
-    data.programs.find((p) => p.id === data.settings.homeProgramId) ??
+    programs.find((p) => p.id === data.settings.homeProgramId) ??
     custom[0] ??
-    data.programs.find((p) => p.id === "quick")!
+    programs.find((p) => p.id === "quick") ??
+    programs[0]!
   );
 }
 

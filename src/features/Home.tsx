@@ -1,3 +1,4 @@
+import { availablePrograms, sessionAvailable } from "../config/features";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
@@ -33,6 +34,7 @@ export function Home({
   const stats = statistics(data.history);
   const todayDone = stats.days.has(localDay());
   const quick = homeProgram(data);
+  const programs = availablePrograms(data.programs);
   return (
     <>
       <section className="home-greeting">
@@ -46,12 +48,20 @@ export function Home({
         <section className="recovery panel">
           <div>
             <h2>{t("recoverTitle")}</h2>
-            <p>{t("recoverBody")}</p>
+            <p>
+              {t(
+                data.checkpoint && sessionAvailable(data.checkpoint)
+                  ? "recoverBody"
+                  : "unavailableSession",
+              )}
+            </p>
           </div>
           <div className="button-row">
-            <button className="button primary" onClick={onRecover}>
-              {t("recover")}
-            </button>
+            {sessionAvailable(data.checkpoint) && (
+              <button className="button primary" onClick={onRecover}>
+                {t("recover")}
+              </button>
+            )}
             <button
               className="text-button"
               onClick={() => update((d) => ({ ...d, checkpoint: null }))}
@@ -75,7 +85,9 @@ export function Home({
           <button className="button cream" onClick={() => onStart(quick)}>
             {quick.id === "quick"
               ? t("quickStart")
-              : t("startNamed", { name: quick.custom ? quick.name : t(`program.${quick.id}`) })}
+              : t("startNamed", {
+                  name: quick.custom ? quick.name : t(`program.${quick.id}`),
+                })}
             <ArrowRight size={19} />
           </button>
           <span className="hero-meta">
@@ -122,14 +134,11 @@ export function Home({
         </div>
         <span className="section-number">
           01 —{" "}
-          {String(data.programs.filter((p) => !p.custom).length).padStart(
-            2,
-            "0",
-          )}
+          {String(programs.filter((p) => !p.custom).length).padStart(2, "0")}
         </span>
       </div>
       <div className="program-grid">
-        {data.programs
+        {programs
           .filter((p) => !p.custom)
           .map((program, index) => {
             const Icon = programIcons[index] ?? Leaf;
@@ -174,7 +183,7 @@ export function Home({
             {t("manageInSettings")}
           </a>
         </div>
-        {data.programs
+        {programs
           .filter((p) => p.custom)
           .map((p) => (
             <div className="custom-row panel" key={p.id}>

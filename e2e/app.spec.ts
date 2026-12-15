@@ -1,3 +1,4 @@
+import { exerciseAvailable } from "../src/config/features";
 import { expect, test } from "@playwright/test";
 import { defaults } from "../src/services/storage";
 
@@ -26,9 +27,11 @@ test("navigation, preferences, language, and theme survive a reload", async ({
   await page
     .getByLabel("Duration: Gentle blinking", { exact: true })
     .fill("45");
-  await page
-    .getByRole("switch", { name: "Enabled: Temple massage", exact: true })
-    .check();
+  if (exerciseAvailable("temple")) {
+    await page
+      .getByRole("switch", { name: "Enabled: Temple massage", exact: true })
+      .check();
+  }
   await page
     .getByRole("link", { name: "Settings", exact: true })
     .last()
@@ -46,7 +49,7 @@ test("navigation, preferences, language, and theme survive a reload", async ({
     JSON.parse(localStorage.getItem("eyegym.v1")!),
   );
   expect(saved.preferences.blink.duration).toBe(45);
-  expect(saved.preferences.temple.enabled).toBe(true);
+  expect(saved.preferences.temple.enabled).toBe(exerciseAvailable("temple"));
   expect(errors).toEqual([]);
 });
 

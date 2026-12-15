@@ -1,4 +1,5 @@
 import type { ResolvedStep, SessionSnapshot } from "./models";
+import { stepsAvailable, featureConfig } from "../config/features";
 
 export class SessionEngine {
   private value: SessionSnapshot;
@@ -16,6 +17,13 @@ export class SessionEngine {
     private clock: () => number,
   ) {
     if (!steps.length) throw new Error("Empty session");
+    if (!stepsAvailable(steps))
+      throw new Error("Exercise unavailable in this edition");
+    if (
+      programId in featureConfig.programs &&
+      !featureConfig.programs[programId as keyof typeof featureConfig.programs]
+    )
+      throw new Error("Program unavailable in this edition");
     this.last = clock();
     this.value = {
       ...options,

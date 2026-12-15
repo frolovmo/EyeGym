@@ -1,4 +1,5 @@
 import type { Language } from "../core/models";
+import { audioAvailable } from "../config/features";
 
 export interface VoicePlayer {
   play(key: string, language: Language, volume: number): Promise<boolean>;
@@ -26,6 +27,7 @@ class LocalVoicePlayer implements VoicePlayer {
   }
   play(key: string, language: Language, volume: number): Promise<boolean> {
     this.stop();
+    if (!audioAvailable(key)) return Promise.resolve(false);
     const audio = this.audio ?? new Audio();
     audio.src = `${import.meta.env.BASE_URL}audio/${language}/${key}.wav`;
     audio.volume = volume;

@@ -1,3 +1,4 @@
+import { exerciseAvailable } from "../src/config/features";
 import { expect, test } from "@playwright/test";
 import { defaults } from "../src/services/storage";
 import { localDay } from "../src/core/statistics";
@@ -105,6 +106,10 @@ test("home prefers a custom program; programs and daily times are managed in set
 test("palming uses closed eyes and wake lock is released on pause and reacquired on resume", async ({
   page,
 }) => {
+  test.skip(
+    !exerciseAvailable("palming"),
+    "Palming is unavailable in this edition.",
+  );
   const data = defaults();
   data.settings.voice = false;
   data.settings.countdown = false;

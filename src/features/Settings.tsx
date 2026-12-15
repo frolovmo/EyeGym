@@ -21,7 +21,7 @@ import {
   Toggle,
 } from "../components/ui";
 import { ProgramSettings } from "./programs/ProgramSettings";
-import { exercises } from "../core/exercises";
+import { availableExercises as exercises } from "../core/exercises";
 
 export function Settings({ onEdit }: { onEdit: (program: Program) => void }) {
   const { t } = useTranslation();
@@ -209,7 +209,7 @@ export function Settings({ onEdit }: { onEdit: (program: Program) => void }) {
               onClick={() => {
                 unlockAudio();
                 void voicePlayer
-                  .play("blink", s.language, s.volume)
+                  .play(exercises[0].id, s.language, s.volume)
                   .then((ok) => {
                     if (!ok) setMessage("audioFailed");
                   });

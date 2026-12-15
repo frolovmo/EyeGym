@@ -1,0 +1,26 @@
+{
+  "distribution": "web",
+  "exercises": {
+    "blink": true,
+    "horizontal": true,
+    "vertical": true,
+    "diagonal": true,
+    "circle": true,
+    "eight": true,
+    "focus": true,
+    "relax": true,
+    "temple": true,
+    "forehead": true,
+    "jaw": true,
+    "palming": true,
+    "convergence": true,
+    "jumpConvergence": true
+  },
+  "programs": {
+    "quick": true,
+    "daily": true,
+    "relief": true,
+    "extended": true,
+    "strabismus": true
+  }
+}

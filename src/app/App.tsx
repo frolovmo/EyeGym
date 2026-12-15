@@ -1,3 +1,8 @@
+import {
+  availablePrograms,
+  programAvailable,
+  sessionAvailable,
+} from "../config/features";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -93,7 +98,11 @@ export function App() {
   useEffect(() => {
     const check = () => {
       if (document.hidden || engine) return;
-      const due = dueReminders(data.reminders, new Date());
+      const due = dueReminders(data.reminders, new Date()).filter((x) =>
+        data.programs.some(
+          (p) => p.id === x.reminder.programId && programAvailable(p),
+        ),
+      );
       if (!due.length) return;
       setScheduled((ids) => [
         ...new Set([...ids, ...due.map((x) => x.reminder.programId)]),
@@ -113,11 +122,15 @@ export function App() {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [data.reminders, engine, update]);
+  }, [data.reminders, data.programs, engine, update]);
   useEffect(() => {
     if (engine || complete) window.scrollTo(0, 0);
   }, [engine, complete]);
   const start = (program: Program, clinicalConfirmed = false) => {
+    if (!programAvailable(program)) {
+      setMessage("featureUnavailable");
+      return;
+    }
     const steps = resolveProgram(program, data);
     if (!steps.length) {
       setMessage("emptyProgram");
@@ -185,7 +198,9 @@ export function App() {
     location.hash = "home";
   };
   const linkedProgram = page.startsWith("program/")
-    ? data.programs.find((p) => encodeURIComponent(p.id) === page.slice(8))
+    ? availablePrograms(data.programs).find(
+        (p) => encodeURIComponent(p.id) === page.slice(8),
+      )
     : undefined;
   if (engine)
     return <Training engine={engine} onFinish={finish} onExit={home} />;
@@ -267,7 +282,9 @@ export function App() {
           </div>
         )}
         {scheduled.map((id) => {
-          const program = data.programs.find((p) => p.id === id);
+          const program = availablePrograms(data.programs).find(
+            (p) => p.id === id,
+          );
           return program ? (
             <div className="notice reminder" key={id} role="status">
               <strong>{t("scheduledReminder", { name: program.name })}</strong>
@@ -314,6 +331,10 @@ export function App() {
             onStart={start}
             onRecover={() => {
               if (data.checkpoint) {
+                if (!sessionAvailable(data.checkpoint)) {
+                  setMessage("featureUnavailable");
+                  return;
+                }
                 if (
                   requiresClinicalGuidance(data.checkpoint.steps) &&
                   !confirm(t("clinicalConfirm"))

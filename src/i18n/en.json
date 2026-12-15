@@ -223,7 +223,15 @@
   "noHistory": "Your story starts with a little pause.",
   "completedDay": "Break completed",
   "noActivity": "No breaks",
-  "weekDays": ["M", "T", "W", "T", "F", "S", "S"],
+  "weekDays": [
+    "M",
+    "T",
+    "W",
+    "T",
+    "F",
+    "S",
+    "S"
+  ],
   "settingsTitle": "Make it your own.",
   "settingsIntro": "A calmer experience, on your terms.",
   "appearance": "Appearance",
@@ -332,5 +340,9 @@
   "clinicalStart": "Use my prescribed plan",
   "clinicalSource": "Read the clinical guidance",
   "realTargets": "Use the real targets and technique your orthoptist showed you.",
-  "timerPlaceholder": "Timer placeholder — adjust to your prescribed plan"
+  "timerPlaceholder": "Timer placeholder — adjust to your prescribed plan",
+  "featureUnavailable": "This program is not available in this edition. Your original data is preserved in your backup.",
+  "unavailablePrograms": "Some saved programs use features unavailable in this edition. They are preserved when you export a backup.",
+  "unavailableSession": "This saved session uses unavailable features. You can discard it or resume it in an edition that supports those exercises.",
+  "libraryCount": "Explore {{count}} available exercises."
 }

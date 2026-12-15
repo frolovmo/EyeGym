@@ -1,3 +1,4 @@
+import { featureConfig, exerciseAvailable } from "../src/config/features";
 import { expect, test } from "@playwright/test";
 import { defaults } from "../src/services/storage";
 
@@ -23,7 +24,9 @@ test("create two custom programs, select built-in defaults, and delete each cust
   }
   const selector = page.getByLabel("Home screen program", { exact: true });
   for (const id of ["quick", "daily", "relief", "extended", "strabismus"])
-    await expect(selector.locator(`option[value="${id}"]`)).toHaveCount(1);
+    await expect(selector.locator(`option[value="${id}"]`)).toHaveCount(
+      featureConfig.programs[id as keyof typeof featureConfig.programs] ? 1 : 0,
+    );
   await selector.selectOption("extended");
   await page.getByRole("link", { name: "Home", exact: true }).last().click();
   await expect(
@@ -76,6 +79,12 @@ test("create two custom programs, select built-in defaults, and delete each cust
 test("strabismus preset and marked exercises require a prescribed plan before starting", async ({
   page,
 }) => {
+  test.skip(
+    !featureConfig.programs.strabismus ||
+      !exerciseAvailable("convergence") ||
+      !exerciseAvailable("jumpConvergence"),
+    "Clinical features are disabled in this edition.",
+  );
   const data = defaults();
   data.settings.voice = false;
   data.settings.countdown = false;
@@ -127,6 +136,12 @@ test("strabismus preset and marked exercises require a prescribed plan before st
 test("exercise library separates and marks the clinical exercises", async ({
   page,
 }) => {
+  test.skip(
+    !featureConfig.programs.strabismus ||
+      !exerciseAvailable("convergence") ||
+      !exerciseAvailable("jumpConvergence"),
+    "Clinical features are disabled in this edition.",
+  );
   await page.goto("/#exercises");
   await expect(
     page.getByRole("heading", {

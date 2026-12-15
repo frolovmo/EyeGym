@@ -2,11 +2,14 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { featureAssets } from "./scripts/feature-assets.ts";
 
 const base = process.env.BASE_PATH || "/";
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base,
+  publicDir: command === "build" ? false : "public",
   plugins: [
+    featureAssets(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -43,4 +46,4 @@ export default defineConfig({
   ],
   build: { target: "safari16" },
   test: { include: ["src/**/*.test.ts"], environment: "node" },
-});
+}));

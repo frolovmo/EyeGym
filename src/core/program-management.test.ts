@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { programAvailable } from "../config/features";
 import { defaults, validateData } from "../services/storage";
 import { homeProgram, nextProgramName, removeCustomProgram } from "./programs";
-import {
-  exercises,
-  presets,
-  requiresClinicalGuidance,
-  resolveProgram,
-} from "./exercises";
+import { exercises, presets, requiresClinicalGuidance } from "./exercises";
 
 describe("program selection and management", () => {
   it("can select every built-in program even with multiple custom programs", () => {
@@ -17,7 +13,7 @@ describe("program selection and management", () => {
       custom: true,
       steps: [{ exerciseId: "blink", enabled: true }],
     });
-    for (const preset of presets) {
+    for (const preset of presets.filter((p) => programAvailable(p))) {
       data.settings.homeProgramId = preset.id;
       expect(homeProgram(data).id).toBe(preset.id);
     }
@@ -76,10 +72,7 @@ describe("clinician-guided exercises and migration", () => {
     expect(requiresClinicalGuidance([{ exerciseId: "focus" }])).toBe(false);
     expect(
       requiresClinicalGuidance(
-        resolveProgram(
-          presets.find((p) => p.id === "strabismus")!,
-          defaults(),
-        ),
+        presets.find((p) => p.id === "strabismus")!.steps,
       ),
     ).toBe(true);
   });

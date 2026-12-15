@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { removeCustomProgram } from "../../core/programs";
 import type { Program } from "../../core/models";
 import {
-  exercises,
+  availableExercises as exercises,
   presets,
   resolveProgram,
   seconds,

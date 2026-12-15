@@ -1,3 +1,4 @@
+import { availablePrograms } from "../../config/features";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, SlidersHorizontal, Trash2 } from "lucide-react";
@@ -16,7 +17,8 @@ export function ProgramSettings({
 }) {
   const { t } = useTranslation();
   const { data, update } = useStore();
-  const custom = data.programs.filter((p) => p.custom);
+  const programs = availablePrograms(data.programs);
+  const custom = programs.filter((p) => p.custom);
   const [selected, setSelected] = useState("");
   const program = custom.find((p) => p.id === selected) ?? custom[0];
   const reminder = data.reminders.find((r) => r.programId === program?.id);
@@ -51,7 +53,7 @@ export function ProgramSettings({
         <select
           aria-label={t("homeProgram")}
           value={
-            data.programs.some((p) => p.id === data.settings.homeProgramId)
+            programs.some((p) => p.id === data.settings.homeProgramId)
               ? data.settings.homeProgramId!
               : ""
           }
@@ -66,7 +68,7 @@ export function ProgramSettings({
           }
         >
           <option value="">{t("homeProgramAuto")}</option>
-          {data.programs.map((p) => (
+          {programs.map((p) => (
             <option key={p.id} value={p.id}>
               {p.custom ? p.name : t(`program.${p.id}`)}
             </option>
@@ -77,8 +79,15 @@ export function ProgramSettings({
       <p className="field-hint">
         {t("customProgramsCount", { count: custom.length })}
       </p>
+      {data.programs.some(
+        (p) => p.custom && !programs.some((available) => available.id === p.id),
+      ) && (
+        <p className="field-hint" role="status">
+          {t("unavailablePrograms")}
+        </p>
+      )}
       <div className="settings-program-list">
-        {data.programs.map((p) => (
+        {programs.map((p) => (
           <div className="settings-program-row" key={p.id}>
             <div>
               <strong>{p.custom ? p.name : t(`program.${p.id}`)}</strong>

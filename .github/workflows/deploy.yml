@@ -1,7 +1,7 @@
 name: Check and deploy
 on:
   push:
-    branches: [main]
+    branches: [main, main_google, main_apple]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -27,6 +27,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run check:features
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
       - run: npm run test:subpath
@@ -36,15 +37,20 @@ jobs:
           name: browser-test-results
           path: playwright-report/
       - name: Build for Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: npm run build
         env:
           BASE_PATH: ${{ inputs.base_path || vars.BASE_PATH || format('/{0}/', github.event.repository.name) }}
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build-${{ github.run_id }}
+          path: dist
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: check
     permissions:
       pages: write

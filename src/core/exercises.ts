@@ -1,4 +1,5 @@
 import { exerciseIds } from "./models";
+import { exerciseAvailable, programAvailable } from "../config/features";
 import type {
   AppData,
   Exercise,
@@ -59,6 +60,12 @@ export const presets: Program[] = [
     ],
   },
 ];
+export const availableExercises = exercises.filter((e) =>
+  exerciseAvailable(e.id),
+);
+export const availablePresets = presets.filter((p) => programAvailable(p));
+if (!availablePresets.length)
+  throw new Error("Feature configuration leaves no playable built-in program");
 export const requiresClinicalGuidance = (
   steps: Pick<ResolvedStep, "exerciseId">[],
 ) => steps.some((s) => exercises.find((e) => e.id === s.exerciseId)?.clinical);
@@ -68,6 +75,7 @@ export function resolveProgram(
   program: Program,
   data: Pick<AppData, "preferences" | "settings">,
 ): ResolvedStep[] {
+  if (!programAvailable(program)) return [];
   return program.steps
     .filter((s) => s.enabled && data.preferences[s.exerciseId].enabled)
     .map((s) => ({
