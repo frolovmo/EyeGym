@@ -1,5 +1,5 @@
 {
-  "distribution": "web",
+  "distribution": "apple",
   "exercises": {
     "blink": true,
     "horizontal": true,
@@ -9,18 +9,18 @@
     "eight": true,
     "focus": true,
     "relax": true,
-    "temple": true,
-    "forehead": true,
-    "jaw": true,
-    "palming": true,
-    "convergence": true,
-    "jumpConvergence": true
+    "temple": false,
+    "forehead": false,
+    "jaw": false,
+    "palming": false,
+    "convergence": false,
+    "jumpConvergence": false
   },
   "programs": {
     "quick": true,
     "daily": true,
     "relief": true,
     "extended": true,
-    "strabismus": true
+    "strabismus": false
   }
 }
