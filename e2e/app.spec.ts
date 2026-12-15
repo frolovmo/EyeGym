@@ -180,7 +180,7 @@ test("installed service worker supports offline reload, narration assets and a c
   ).toBeVisible();
   expect(
     await page.evaluate(async () => {
-      const response = await fetch("./audio/ru/temple.wav");
+      const response = await fetch("./audio/ru/focus.wav");
       return response.ok && (await response.arrayBuffer()).byteLength > 1000;
     }),
   ).toBe(true);
